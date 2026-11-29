@@ -1,7 +1,5 @@
 # Windows Multi Tool
 
-> Version 1.0 · BY MIAW
-
 `Windows Multi Tool` is a **single-file** Windows utility built with Batch and embedded PowerShell. It provides a simple menu for **system repair**, **temporary file cleanup**, and **hardware information**, with a colored interface and language selection.
 
 ---
@@ -98,18 +96,6 @@ Also available:
 
 ---
 
-## Project Structure
-
-```text
-.
-├── Windows-Multi-Tool.bat   # Main application (Batch + embedded PowerShell)
-└── README.md                # Project documentation
-```
-
-The PowerShell code lives inside the same `.bat` file, after the `###PSBEGIN###` marker. No additional support files are required.
-
----
-
 ## Security Notes
 
 - The cleaner moves files to the Recycle Bin, so they can be restored.
@@ -123,9 +109,3 @@ The PowerShell code lives inside the same `.bat` file, after the `###PSBEGIN###`
 
 Created by **Miaw**  
 GitHub: https://github.com/agstchndra812
-
----
-
-## License
-
-Add a `LICENSE` file before publishing, for example MIT.
