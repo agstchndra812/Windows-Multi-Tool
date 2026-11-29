@@ -102,3 +102,5 @@ Also available:
 - System repair operations may take time and require administrator privileges.
 - The MAS option is documentation-only; no third-party script is executed.
 - This project does not send data or telemetry.
+
+---
