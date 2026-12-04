@@ -1,0 +1,18 @@
+# Build output
+*.exe
+*.pdb
+*.dll
+*.zip
+dist/
+bin/
+obj/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Windows
+Thumbs.db
+desktop.ini

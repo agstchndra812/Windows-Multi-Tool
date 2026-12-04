@@ -1,0 +1,359 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace Wmt
+{
+    public partial class MainForm : Form
+    {
+        private const int ViewDash = 0;
+        private const int ViewActivate = 1;
+        private const int ViewRepair = 2;
+        private const int ViewCleaner = 3;
+        private const int ViewInfo = 4;
+        private const int ViewTools = 5;
+
+        private int currentView = ViewDash;
+        private bool busy;
+        private Panel host;
+        private FlowLayoutPanel navList;
+        private Label statusLabel;
+        private RichTextBox activeLog;
+        private readonly ToolTip tips = new ToolTip();
+
+        public MainForm()
+        {
+            Text = "Windows Multi Tool by Miaw - GUI Edition";
+            BackColor = Theme.Bg;
+            ForeColor = Theme.Text;
+            Font = Theme.Font(9.5f, false);
+            StartPosition = FormStartPosition.CenterScreen;
+            ClientSize = new Size(1060, 700);
+            MinimumSize = new Size(1000, 620);
+            DoubleBuffered = true;
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
+            catch { }
+            BuildShell();
+            ShowView(ViewDash);
+        }
+
+        private void BuildShell()
+        {
+            SuspendLayout();
+            Controls.Clear();
+
+            TableLayoutPanel root = new TableLayoutPanel();
+            root.Dock = DockStyle.Fill;
+            root.ColumnCount = 2;
+            root.RowCount = 1;
+            root.BackColor = Theme.Bg;
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 224));
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+            Panel side = new Panel();
+            side.Dock = DockStyle.Fill;
+            side.BackColor = Theme.Side;
+            side.Padding = new Padding(16, 18, 16, 16);
+
+            TableLayoutPanel sideLayout = new TableLayoutPanel();
+            sideLayout.Dock = DockStyle.Fill;
+            sideLayout.ColumnCount = 1;
+            sideLayout.RowCount = 3;
+            sideLayout.BackColor = Theme.Side;
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
+
+            Panel brand = new Panel();
+            brand.Dock = DockStyle.Fill;
+            brand.BackColor = Theme.Side;
+
+            Label logo = Theme.Label("WINDOWS", 17f, true, Theme.Text);
+            logo.Dock = DockStyle.Top;
+            logo.Height = 30;
+            logo.TextAlign = ContentAlignment.MiddleLeft;
+
+            Label logo2 = Theme.Label("MULTI TOOL", 17f, true, Theme.Accent);
+            logo2.Dock = DockStyle.Top;
+            logo2.Height = 30;
+            logo2.TextAlign = ContentAlignment.MiddleLeft;
+
+            Label by = Theme.Label(Loc.T("app.by"), 8.5f, false, Theme.Muted);
+            by.Dock = DockStyle.Top;
+            by.Height = 22;
+            by.TextAlign = ContentAlignment.MiddleLeft;
+
+            Label ver = Theme.Label(Loc.T("app.version"), 8.5f, false, Theme.Muted);
+            ver.Dock = DockStyle.Top;
+            ver.Height = 20;
+            ver.TextAlign = ContentAlignment.MiddleLeft;
+
+            brand.Controls.Add(ver);
+            brand.Controls.Add(by);
+            brand.Controls.Add(logo2);
+            brand.Controls.Add(logo);
+
+            navList = new FlowLayoutPanel();
+            navList.Dock = DockStyle.Fill;
+            navList.FlowDirection = FlowDirection.TopDown;
+            navList.WrapContents = false;
+            navList.AutoScroll = true;
+            navList.BackColor = Theme.Side;
+            navList.Padding = new Padding(0, 8, 0, 0);
+
+            Panel footer = new Panel();
+            footer.Dock = DockStyle.Fill;
+            footer.BackColor = Theme.Side;
+
+            Button lang = Theme.Flat(Loc.T("nav.lang"), Theme.Accent);
+            lang.Dock = DockStyle.Top;
+            lang.Height = 36;
+            lang.Click += delegate
+            {
+                if (busy)
+                {
+                    MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                Loc.Lang = Loc.Lang == 0 ? 1 : 0;
+                BuildShell();
+                ShowView(currentView);
+            };
+
+            Button exit = Theme.Flat(Loc.T("nav.exit"), Theme.Red);
+            exit.Dock = DockStyle.Top;
+            exit.Height = 36;
+            exit.Click += delegate { Close(); };
+
+            Panel spacer = new Panel();
+            spacer.Dock = DockStyle.Top;
+            spacer.Height = 8;
+            spacer.BackColor = Theme.Side;
+
+            footer.Controls.Add(exit);
+            footer.Controls.Add(spacer);
+            footer.Controls.Add(lang);
+
+            sideLayout.Controls.Add(brand, 0, 0);
+            sideLayout.Controls.Add(navList, 0, 1);
+            sideLayout.Controls.Add(footer, 0, 2);
+            side.Controls.Add(sideLayout);
+
+            TableLayoutPanel content = new TableLayoutPanel();
+            content.Dock = DockStyle.Fill;
+            content.ColumnCount = 1;
+            content.RowCount = 2;
+            content.BackColor = Theme.Bg;
+            content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+
+            host = new Panel();
+            host.Dock = DockStyle.Fill;
+            host.BackColor = Theme.Bg;
+
+            statusLabel = Theme.Label(Loc.T("common.ready"), 8.5f, false, Theme.Muted);
+            statusLabel.Dock = DockStyle.Fill;
+            statusLabel.TextAlign = ContentAlignment.MiddleLeft;
+            statusLabel.Padding = new Padding(28, 0, 16, 0);
+            statusLabel.BackColor = Theme.Side;
+
+            content.Controls.Add(host, 0, 0);
+            content.Controls.Add(statusLabel, 0, 1);
+
+            root.Controls.Add(side, 0, 0);
+            root.Controls.Add(content, 1, 0);
+            Controls.Add(root);
+            ResumeLayout();
+
+            RebuildNav();
+        }
+
+        private void RebuildNav()
+        {
+            if (navList == null) return;
+            navList.Controls.Clear();
+            AddNav(Loc.T("nav.dashboard"), ViewDash);
+            AddNav(Loc.T("nav.activate"), ViewActivate);
+            AddNav(Loc.T("nav.repair"), ViewRepair);
+            AddNav(Loc.T("nav.cleaner"), ViewCleaner);
+            AddNav(Loc.T("nav.info"), ViewInfo);
+            AddNav(Loc.T("nav.tools"), ViewTools);
+        }
+
+        private void AddNav(string text, int view)
+        {
+            bool active = currentView == view;
+            Button b = new Button();
+            b.Text = "  " + text;
+            b.Width = 186;
+            b.Height = 42;
+            b.Margin = new Padding(0, 2, 0, 2);
+            b.TextAlign = ContentAlignment.MiddleLeft;
+            b.FlatStyle = FlatStyle.Flat;
+            b.FlatAppearance.BorderSize = 0;
+            b.BackColor = active ? Theme.PanelHover : Theme.Side;
+            b.ForeColor = active ? Theme.Accent : Theme.Text;
+            b.Font = Theme.Font(9.75f, active);
+            b.Cursor = Cursors.Hand;
+            b.UseVisualStyleBackColor = false;
+            b.Click += delegate { ShowView(view); };
+            b.MouseEnter += delegate
+            {
+                if (currentView != view) b.BackColor = Theme.Panel;
+            };
+            b.MouseLeave += delegate
+            {
+                if (currentView != view) b.BackColor = Theme.Side;
+            };
+            navList.Controls.Add(b);
+        }
+
+        internal void ShowViewForTest(int view)
+        {
+            ShowView(view);
+        }
+
+        internal bool IsBusyForTest
+        {
+            get { return busy; }
+        }
+
+        private void ShowView(int view)
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            currentView = view;
+            RebuildNav();
+            activeLog = null;
+
+            Control page;
+            switch (view)
+            {
+                case ViewActivate: page = BuildActivate(); break;
+                case ViewRepair: page = BuildRepair(); break;
+                case ViewCleaner: page = BuildCleaner(); break;
+                case ViewInfo: page = BuildInfo(); break;
+                case ViewTools: page = BuildTools(); break;
+                default: page = BuildDashboard(); break;
+            }
+
+            host.SuspendLayout();
+            host.Controls.Clear();
+            page.Dock = DockStyle.Fill;
+            host.Controls.Add(page);
+            host.ResumeLayout();
+        }
+
+        private TableLayoutPanel Page(string title, string subtitle, out Panel body)
+        {
+            TableLayoutPanel page = new TableLayoutPanel();
+            page.Dock = DockStyle.Fill;
+            page.ColumnCount = 1;
+            page.RowCount = 3;
+            page.BackColor = Theme.Bg;
+            page.Padding = new Padding(28, 22, 28, 18);
+            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+            page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            Label t = Theme.Label(title, 18f, true, Theme.Text);
+            t.Dock = DockStyle.Fill;
+            t.TextAlign = ContentAlignment.MiddleLeft;
+
+            Label s = Theme.Label(subtitle, 9f, false, Theme.Muted);
+            s.Dock = DockStyle.Fill;
+            s.TextAlign = ContentAlignment.TopLeft;
+
+            body = new Panel();
+            body.Dock = DockStyle.Fill;
+            body.BackColor = Theme.Bg;
+            body.Padding = new Padding(0, 14, 0, 0);
+
+            page.Controls.Add(t, 0, 0);
+            page.Controls.Add(s, 0, 1);
+            page.Controls.Add(body, 0, 2);
+            return page;
+        }
+
+        private void SetStatus(string text)
+        {
+            if (statusLabel == null || statusLabel.IsDisposed) return;
+            if (statusLabel.InvokeRequired) statusLabel.BeginInvoke((MethodInvoker)delegate { statusLabel.Text = text; });
+            else statusLabel.Text = text;
+        }
+
+        private void AppendLog(string line)
+        {
+            RichTextBox box = activeLog;
+            if (box == null || box.IsDisposed) return;
+            if (box.InvokeRequired)
+            {
+                box.BeginInvoke((MethodInvoker)delegate { AppendLogTo(box, line); });
+            }
+            else
+            {
+                AppendLogTo(box, line);
+            }
+        }
+
+        private static void AppendLogTo(RichTextBox box, string line)
+        {
+            if (box.IsDisposed) return;
+            box.AppendText(line + Environment.NewLine);
+            box.SelectionStart = box.TextLength;
+            box.ScrollToCaret();
+        }
+
+        private void ClearLog()
+        {
+            if (activeLog != null && !activeLog.IsDisposed) activeLog.Clear();
+        }
+
+        private async Task RunSequence(string title, string[] commands)
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            busy = true;
+            ClearLog();
+            try
+            {
+                for (int i = 0; i < commands.Length; i++)
+                {
+                    SetStatus(Loc.F("repair.running", title));
+                    AppendLog("> " + commands[i]);
+                    int code = await Runner.RunAsync("cmd.exe", "/c " + commands[i] + " 2>&1", AppendLog);
+                    AppendLog("[exit code " + code + "]");
+                    AppendLog("");
+                }
+                SetStatus(Loc.T("repair.finished"));
+            }
+            finally
+            {
+                busy = false;
+            }
+        }
+
+        private void OpenActivate()
+        {
+            DialogResult r = MessageBox.Show(Loc.T("activate.confirm"), Loc.T("activate.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (r != DialogResult.Yes) return;
+            try
+            {
+                Process.Start("https://github.com/massgravel/microsoft-activation-scripts");
+                SetStatus(Loc.T("activate.done"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, Loc.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+    }
+}

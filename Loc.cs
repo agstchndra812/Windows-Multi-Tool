@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Wmt
+{
+    internal static class Loc
+    {
+        public static int Lang = 1; // 0 = English, 1 = Indonesian
+        private static readonly Dictionary<string, string[]> Map =
+            new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+
+        private static void A(string key, string en, string id)
+        {
+            Map[key] = new string[] { en, id };
+        }
+
+        static Loc()
+        {
+            A("app.title", "Windows Multi Tool", "Windows Multi Tool");
+            A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
+            A("app.version", "Version 1.1", "Versi 1.1");
+            A("app.admin", "Administrator", "Administrator");
+
+            A("nav.dashboard", "Dashboard", "Dasbor");
+            A("nav.activate", "Activate Windows", "Aktivasi Windows");
+            A("nav.repair", "Windows Repair", "Perbaikan Windows");
+            A("nav.cleaner", "Windows Cleaner", "Pembersih Windows");
+            A("nav.info", "System Information", "Informasi Sistem");
+            A("nav.tools", "System Tools", "Alat Sistem");
+            A("nav.lang", "Bahasa Indonesia", "English");
+            A("nav.exit", "Exit", "Keluar");
+
+            A("dash.title", "Windows Multi Tool", "Windows Multi Tool");
+            A("dash.sub", "A friendly GUI for everyday Windows maintenance.", "GUI ramah untuk perawatan Windows sehari-hari.");
+            A("dash.pick", "Choose a tool to get started.", "Pilih alat untuk memulai.");
+
+            A("card.activate.title", "Activate Windows", "Aktivasi Windows");
+            A("card.activate.desc", "Open the official Microsoft Activation Scripts documentation.", "Buka dokumentasi resmi Microsoft Activation Scripts.");
+            A("card.repair.title", "Windows Repair", "Perbaikan Windows");
+            A("card.repair.desc", "DISM and SFC tools to repair Windows system files.", "Alat DISM dan SFC untuk memperbaiki file sistem Windows.");
+            A("card.cleaner.title", "Windows Cleaner", "Pembersih Windows");
+            A("card.cleaner.desc", "Move temporary files and caches to the Recycle Bin.", "Pindahkan file sementara dan cache ke Recycle Bin.");
+            A("card.info.title", "System Information", "Informasi Sistem");
+            A("card.info.desc", "View hardware specifications and export a report.", "Lihat spesifikasi hardware dan ekspor laporan.");
+            A("card.tools.title", "System Tools", "Alat Sistem");
+            A("card.tools.desc", "BIOS restart, icon cache reset, and shutdown timer.", "Restart BIOS, reset cache ikon, dan timer shutdown.");
+
+            A("common.output", "Output", "Keluaran");
+            A("common.clear", "Clear", "Bersihkan");
+            A("common.busy", "Another task is still running. Please wait.", "Tugas lain masih berjalan. Mohon tunggu.");
+            A("common.ready", "Ready.", "Siap.");
+            A("common.running", "Running...", "Berjalan...");
+            A("common.done", "Done.", "Selesai.");
+            A("common.error", "Error", "Kesalahan");
+            A("common.confirm", "Confirmation", "Konfirmasi");
+            A("common.ok", "OK", "OK");
+            A("common.cancel", "Cancel", "Batal");
+            A("common.yes", "Yes", "Ya");
+            A("common.no", "No", "Tidak");
+
+            A("activate.title", "ACTIVATE WINDOWS", "AKTIVASI WINDOWS");
+            A("activate.sub", "Official documentation only. Nothing is downloaded or changed.", "Hanya dokumentasi resmi. Tidak ada yang diunduh atau diubah.");
+            A("activate.body", "This opens the public documentation from massgravel / Microsoft-Activation-Scripts. This app does not perform activation.", "Ini membuka dokumentasi publik dari massgravel / Microsoft-Activation-Scripts. Aplikasi ini tidak melakukan aktivasi.");
+            A("activate.note", "Official Windows activation requires a valid license/key from Microsoft. This menu does not bypass or change licensing.", "Aktivasi Windows resmi membutuhkan lisensi/kunci yang sah dari Microsoft. Menu ini tidak melewati atau mengubah lisensi.");
+            A("activate.open", "Open in Browser", "Buka di Browser");
+            A("activate.confirm", "Open the activation documentation in your browser?", "Buka dokumentasi aktivasi di browser?");
+            A("activate.done", "Browser opened.", "Browser dibuka.");
+            A("activate.source", "Source", "Sumber");
+
+            A("repair.title", "WINDOWS REPAIR", "PERBAIKAN WINDOWS");
+            A("repair.sub", "Repair Windows system components and files. This may take a while.", "Perbaiki komponen dan file sistem Windows. Proses ini bisa memakan waktu.");
+            A("repair.auto", "Automatic Repair", "Perbaikan Otomatis");
+            A("repair.autoDesc", "Run CheckHealth, ScanHealth, RestoreHealth and SFC in sequence.", "Jalankan CheckHealth, ScanHealth, RestoreHealth dan SFC secara berurutan.");
+            A("repair.check", "DISM CheckHealth", "DISM CheckHealth");
+            A("repair.checkDesc", "Quickly check the component store for corruption.", "Periksa cepat kerusakan pada component store.");
+            A("repair.scan", "DISM ScanHealth", "DISM ScanHealth");
+            A("repair.scanDesc", "Scan the component store for corruption.", "Pindai component store untuk kerusakan.");
+            A("repair.restore", "DISM RestoreHealth", "DISM RestoreHealth");
+            A("repair.restoreDesc", "Repair the Windows component store.", "Perbaiki Windows component store.");
+            A("repair.sfc", "SFC Scannow", "SFC Scannow");
+            A("repair.sfcDesc", "Scan and repair protected system files.", "Pindai dan perbaiki file sistem yang dilindungi.");
+            A("repair.running", "Running: {0}", "Menjalankan: {0}");
+            A("repair.finished", "All steps finished. Review the output above.", "Semua langkah selesai. Periksa keluaran di atas.");
+            A("repair.confirmAuto", "Run the full automatic repair now?", "Jalankan perbaikan otomatis lengkap sekarang?");
+
+            A("cleaner.title", "WINDOWS CLEANER", "PEMBERSIH WINDOWS");
+            A("cleaner.sub", "Move temporary files and caches to the Recycle Bin. You can restore them later.", "Pindahkan file sementara dan cache ke Recycle Bin. Anda bisa memulihkannya nanti.");
+            A("cleaner.auto", "Automatic Cleaner", "Pembersih Otomatis");
+            A("cleaner.autoDesc", "Clean all 3 targets in sequence.", "Bersihkan ketiga target secara berurutan.");
+            A("cleaner.temp", "Windows Temp", "Temp Windows");
+            A("cleaner.tempDesc", "Move Windows temporary files to the Recycle Bin.", "Pindahkan file sementara Windows ke Recycle Bin.");
+            A("cleaner.usertemp", "User Temp", "Temp Pengguna");
+            A("cleaner.usertempDesc", "Move current user temporary files to the Recycle Bin.", "Pindahkan file sementara pengguna ke Recycle Bin.");
+            A("cleaner.prefetch", "Prefetch", "Prefetch");
+            A("cleaner.prefetchDesc", "Move the Windows prefetch cache to the Recycle Bin.", "Pindahkan cache prefetch Windows ke Recycle Bin.");
+            A("cleaner.confirm", "Move files from:\n{0}\n\nTo the Recycle Bin?", "Pindahkan file dari:\n{0}\n\nKe Recycle Bin?");
+            A("cleaner.running", "Cleaning: {0}", "Membersihkan: {0}");
+            A("cleaner.moved", "Moved to Recycle Bin", "Dipindahkan ke Recycle Bin");
+            A("cleaner.skipped", "Skipped / locked", "Dilewati / terkunci");
+            A("cleaner.notice", "Some files were in use and skipped automatically. Restore files from the Recycle Bin if needed.", "Beberapa file sedang digunakan dan dilewati otomatis. Pulihkan dari Recycle Bin jika perlu.");
+            A("cleaner.allDone", "Cleaning finished.", "Pembersihan selesai.");
+            A("cleaner.emptyLabel", "Nothing to clean. The folder is empty or missing.", "Tidak ada yang dibersihkan. Folder kosong atau tidak ditemukan.");
+            A("cleaner.step", "Step {0} of {1}: {2}", "Langkah {0} dari {1}: {2}");
+            A("cleaner.folder", "Folder", "Folder");
+            A("cleaner.filesFound", "{0} files found in {1} items.", "{0} file ditemukan dalam {1} item.");
+
+            A("info.title", "SYSTEM INFORMATION", "INFORMASI SISTEM");
+            A("info.sub", "Hardware and operating system overview.", "Ringkasan hardware dan sistem operasi.");
+            A("info.refresh", "Refresh", "Muat Ulang");
+            A("info.export", "Export to Desktop", "Ekspor ke Desktop");
+            A("info.detecting", "Detecting hardware...", "Mendeteksi hardware...");
+            A("info.exported", "Saved: {0}", "Disimpan: {0}");
+            A("info.exportFail", "Export failed. Could not write the file.", "Ekspor gagal. Tidak dapat menulis file.");
+
+            A("spec.computer", "Computer", "Komputer");
+            A("spec.os", "Operating System", "Sistem Operasi");
+            A("spec.cpu", "Processor", "Prosesor");
+            A("spec.cores", "CPU Cores", "Inti CPU");
+            A("spec.memory", "Memory", "Memori");
+            A("spec.memType", "Memory Type", "Tipe Memori");
+            A("spec.memSpeed", "Memory Speed", "Kecepatan RAM");
+            A("spec.memChannel", "Memory Channel", "Kanal Memori");
+            A("spec.motherboard", "Motherboard", "Motherboard");
+            A("spec.bios", "BIOS", "BIOS");
+            A("spec.gpu", "Graphics", "Grafis");
+            A("spec.gpu2", "Graphics 2", "Grafis 2");
+            A("spec.storage", "Storage Total", "Total Storage");
+            A("spec.free", "Storage Free", "Sisa Storage");
+            A("spec.uptime", "Uptime", "Waktu Aktif");
+            A("spec.slot", "Memory Slot {0}", "Slot Memori {0}");
+            A("spec.disk", "Disk {0}", "Disk {0}");
+            A("spec.total", "{0} GB total", "{0} GB total");
+            A("spec.across", "{0} GB across {1} disk(s)", "{0} GB pada {1} disk");
+            A("spec.remaining", "{0} GB remaining", "{0} GB tersisa");
+            A("spec.diskLine", "{0}/{1} GB free ({2}%)", "{0}/{1} GB tersedia ({2}%)");
+            A("spec.na", "N/A", "T/A");
+            A("spec.uptimeLine", "{0} day(s), {1} hour(s), {2} minute(s)", "{0} hari, {1} jam, {2} menit");
+            A("spec.threads", "{0} cores / {1} threads @ {2} GHz", "{0} core / {1} thread @ {2} GHz");
+            A("spec.dual", "Dual channel", "Dual channel");
+            A("spec.single", "Single channel", "Single channel");
+            A("spec.type", "Type {0}", "Tipe {0}");
+            A("spec.vram", "{0} GB VRAM", "{0} GB VRAM");
+            A("spec.vramNa", "VRAM N/A", "VRAM T/A");
+            A("spec.exportTitle", "SYSTEM INFORMATION - Windows Multi Tool", "INFORMASI SISTEM - Windows Multi Tool");
+            A("spec.serial", "RAM Serial {0}", "Serial RAM {0}");
+
+            A("info.card.system", "System", "Sistem");
+            A("info.card.cpu", "Processor", "Prosesor");
+            A("info.card.memory", "Memory Modules", "Modul Memori");
+            A("info.card.gpu", "Graphics", "Grafis");
+            A("info.card.storage", "Storage", "Penyimpanan");
+            A("info.card.uptime", "Uptime", "Waktu Aktif");
+            A("info.sinceBoot", "since last boot", "sejak boot terakhir");
+            A("info.clock", "Clock", "Clock");
+            A("info.freeOf", "{0} GB free of {1} GB", "{0} GB tersedia dari {1} GB");
+            A("info.slotsUsed", "{0} of {1} slots used", "{0} dari {1} slot terisi");
+            A("info.brand", "Brand", "Merk");
+            A("info.partNumber", "Part number", "Part number");
+            A("info.serial", "Serial number", "Serial number");
+            A("info.slotLabel", "Slot {0}", "Slot {0}");
+            A("info.noRam", "No memory module information available.", "Informasi modul memori tidak tersedia.");
+            A("info.noGpu", "No graphics information available.", "Informasi grafis tidak tersedia.");
+            A("info.noDisk", "No storage information available.", "Informasi penyimpanan tidak tersedia.");
+            A("info.ramLine", "{0}  •  {1} MHz  •  {2}", "{0}  •  {1} MHz  •  {2}");
+            A("info.diskLine", "{0} GB free of {1} GB ({2}%)", "{0} GB tersedia dari {1} GB ({2}%)");
+            A("info.diskUsed", "used", "terpakai");
+            A("info.loaded", "System information loaded.", "Informasi sistem dimuat.");
+
+            A("tools.title", "SYSTEM TOOLS", "ALAT SISTEM");
+            A("tools.sub", "Restart to firmware, reset the icon cache, or schedule a shutdown.", "Restart ke firmware, reset cache ikon, atau jadwalkan shutdown.");
+            A("tools.bios", "Restart to BIOS / UEFI", "Restart ke BIOS / UEFI");
+            A("tools.biosDesc", "Restart the PC and open firmware settings on next boot (UEFI only).", "Restart PC dan buka pengaturan firmware saat boot berikutnya (hanya UEFI).");
+            A("tools.biosConfirm", "Restart now and open BIOS/UEFI settings?\n\nPlease save your work first.", "Restart sekarang dan buka pengaturan BIOS/UEFI?\n\nSimpan pekerjaan Anda terlebih dahulu.");
+            A("tools.biosFail", "Failed. This PC may not support UEFI firmware settings.", "Gagal. PC ini mungkin tidak mendukung pengaturan firmware UEFI.");
+            A("tools.icon", "Reset Icon Cache", "Reset Cache Ikon");
+            A("tools.iconDesc", "Restart Explorer and clear the icon and thumbnail cache.", "Restart Explorer dan bersihkan cache ikon serta thumbnail.");
+            A("tools.iconConfirm", "Explorer will be restarted to apply the changes.\n\nContinue?", "Explorer akan di-restart untuk menerapkan perubahan.\n\nLanjutkan?");
+            A("tools.iconDone", "Icon cache has been reset.", "Cache ikon telah direset.");
+            A("tools.timer", "Shutdown Timer", "Timer Shutdown");
+            A("tools.timerDesc", "Schedule a shutdown after a countdown, or cancel it.", "Jadwalkan shutdown setelah hitungan mundur, atau batalkan.");
+            A("tools.minutes", "Minutes", "Menit");
+            A("tools.schedule", "Schedule", "Jadwalkan");
+            A("tools.cancel", "Cancel Timer", "Batalkan Timer");
+            A("tools.scheduled", "Shutdown scheduled in {0} minute(s).", "Shutdown dijadwalkan dalam {0} menit.");
+            A("tools.cancelled", "Shutdown timer cancelled.", "Timer shutdown dibatalkan.");
+            A("tools.noTimer", "No shutdown timer is active.", "Tidak ada timer shutdown yang aktif.");
+            A("tools.timerFail", "Failed to schedule shutdown.", "Gagal menjadwalkan shutdown.");
+            A("tools.busy", "Please wait for the current task to finish.", "Mohon tunggu hingga tugas saat ini selesai.");
+            A("tools.biosOk", "Restart command sent. The PC will reboot into firmware settings.", "Perintah restart dikirim. PC akan reboot ke pengaturan firmware.");
+            A("tools.zeroHint", "Set 0 and press Schedule to cancel.", "Isi 0 lalu tekan Jadwalkan untuk membatalkan.");
+        }
+
+        public static string T(string key)
+        {
+            string[] v;
+            if (Map.TryGetValue(key, out v)) return v[Lang];
+            return key;
+        }
+
+        public static string F(string key, params object[] args)
+        {
+            string text = T(key);
+            return string.Format(CultureInfo.CurrentCulture, text, args);
+        }
+    }
+}
