@@ -6,7 +6,7 @@ namespace Wmt
 {
     internal static class Loc
     {
-        public static int Lang = 1; // 0 = English, 1 = Indonesian
+        public static int Lang = 0; // 0 = English, 1 = Indonesian
         private static readonly Dictionary<string, string[]> Map =
             new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
 
