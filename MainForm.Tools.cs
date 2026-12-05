@@ -101,6 +101,7 @@ namespace Wmt
             flow.Controls.Add(icons);
             flow.Controls.Add(timer);
             body.Controls.Add(flow);
+            Theme.AttachScroll(body, flow);
             return page;
         }
 

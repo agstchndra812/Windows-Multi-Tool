@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Threading;
 using System.Windows.Forms;
@@ -11,6 +12,8 @@ namespace Wmt
 {
     internal static class Program
     {
+        [DllImport("user32.dll")]
+        private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdcBlt, uint flags);
         [STAThread]
         private static void Main(string[] args)
         {
@@ -57,7 +60,15 @@ namespace Wmt
                         Application.DoEvents();
                         using (Bitmap bmp = new Bitmap(form.Width, form.Height))
                         {
-                            form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
+                            bool captured = false;
+                            using (Graphics g = Graphics.FromImage(bmp))
+                            {
+                                IntPtr hdc = g.GetHdc();
+                                try { captured = PrintWindow(form.Handle, hdc, 2); }
+                                finally { g.ReleaseHdc(hdc); }
+                            }
+                            if (!captured)
+                                form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
                             bmp.Save(path, ImageFormat.Png);
                         }
                         form.Close();

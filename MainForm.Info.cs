@@ -56,6 +56,7 @@ namespace Wmt
             layout.Controls.Add(buttons, 0, 0);
             layout.Controls.Add(infoGrid, 0, 1);
             body.Controls.Add(layout);
+            Theme.AttachScroll(body, infoGrid);
 
             ShowLoading();
             LoadSpecs();

@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace Wmt
@@ -93,6 +94,17 @@ namespace Wmt
             return l;
         }
 
+        public static void AttachScroll(Control host, ScrollableControl view)
+        {
+            if (host == null || view == null) return;
+            ModernScrollBar bar = new ModernScrollBar(view);
+            host.Controls.Add(bar);
+            bar.Bind();
+            bar.Reposition();
+            bar.BringToFront();
+            bar.Sync();
+        }
+
         public static string OsName()
         {
             try
@@ -104,6 +116,242 @@ namespace Wmt
             {
                 return "Windows";
             }
+        }
+    }
+
+    /// <summary>Slim rounded scrollbar that replaces the native scrollbar on dark surfaces.</summary>
+    internal sealed class ModernScrollBar : Control
+    {
+        [DllImport("user32.dll")]
+        private static extern int ShowScrollBar(IntPtr hWnd, int wBar, bool bShow);
+        private const int SB_VERT = 1;
+
+        private readonly ScrollableControl view;
+        private bool hover;
+        private bool dragging;
+        private int grabOffset;
+        private bool bound;
+
+        public ModernScrollBar(ScrollableControl view)
+        {
+            this.view = view;
+            Width = SystemInformation.VerticalScrollBarWidth + 1;
+            Color bg = view.BackColor;
+            if (bg.A < 255) bg = Theme.Bg;
+            BackColor = bg;
+            Cursor = Cursors.Default;
+            TabStop = false;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor, true);
+        }
+
+        internal void Bind()
+        {
+            if (bound || view == null) return;
+            bound = true;
+            view.Scroll += delegate { HideNative(); Invalidate(); };
+            view.MouseWheel += delegate { Invalidate(); };
+            view.Layout += delegate { Sync(); };
+            view.ControlAdded += delegate { Sync(); };
+            view.ControlRemoved += delegate { Sync(); };
+            view.SizeChanged += delegate { Reposition(); Sync(); };
+            view.LocationChanged += delegate { Reposition(); };
+            if (view.Parent != null)
+            {
+                view.Parent.Layout += delegate { Reposition(); HideNative(); };
+                view.Parent.Resize += delegate { Reposition(); HideNative(); };
+                view.Parent.LocationChanged += delegate { Reposition(); };
+            }
+            if (Parent != null) Parent.Resize += delegate { Reposition(); };
+        }
+
+        internal void Reposition()
+        {
+            if (view == null || Parent == null || view.Parent == null) return;
+            try
+            {
+                Rectangle screen = view.Parent.RectangleToScreen(view.Bounds);
+                Point p = Parent.PointToClient(screen.Location);
+                Rectangle b = new Rectangle(p.X + view.Width - Width, p.Y, Width, view.Height);
+                if (Bounds != b) Bounds = b;
+            }
+            catch (ObjectDisposedException) { }
+            catch (InvalidOperationException) { }
+        }
+
+        private void HideNative()
+        {
+            if (view != null && view.IsHandleCreated)
+            {
+                try { ShowScrollBar(view.Handle, SB_VERT, false); }
+                catch { }
+            }
+        }
+
+        private int ContentHeight()
+        {
+            int bottom = 0;
+            foreach (Control c in view.Controls)
+            {
+                if (c.Visible && c.Height > 0 && c.Bottom > bottom) bottom = c.Bottom;
+            }
+            if (bottom == 0) return view.ClientSize.Height;
+            return bottom + (-view.AutoScrollPosition.Y) + view.Padding.Bottom;
+        }
+
+        private int MaxValue()
+        {
+            return Math.Max(0, ContentHeight() - Math.Max(1, view.ClientSize.Height));
+        }
+
+        internal void Sync()
+        {
+            if (view == null) return;
+            HideNative();
+            bool need = MaxValue() > 0;
+            if (Visible != need)
+            {
+                Visible = need;
+                if (need)
+                {
+                    Reposition();
+                    BringToFront();
+                }
+            }
+            if (need) Invalidate();
+        }
+
+        private int ThumbHeight()
+        {
+            int trackH = Math.Max(1, Height - 8);
+            int clientH = Math.Max(1, view.ClientSize.Height);
+            int contentH = Math.Max(clientH, ContentHeight());
+            int h = Math.Max(28, (int)((long)trackH * clientH / contentH));
+            return Math.Min(trackH, h);
+        }
+
+        private Rectangle Thumb()
+        {
+            int thumbH = ThumbHeight();
+            int travel = Math.Max(1, Height - 8 - thumbH);
+            int maxVal = Math.Max(1, MaxValue());
+            int val = Math.Min(maxVal, Math.Max(0, -view.AutoScrollPosition.Y));
+            int top = 4 + (int)((long)travel * val / maxVal);
+            int w = dragging ? 8 : (hover ? 7 : 6);
+            return new Rectangle((Width - w) / 2, top, w, thumbH);
+        }
+
+        private void ScrollTo(int y, int thumbHeight)
+        {
+            int travel = Math.Max(1, Height - 8 - thumbHeight);
+            int pos = Math.Max(0, Math.Min(travel, y - 4));
+            int maxVal = MaxValue();
+            int val = (int)((long)pos * maxVal / travel);
+            view.AutoScrollPosition = new Point(0, val);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(BackColor);
+
+            if (MaxValue() <= 0) return;
+
+            Rectangle track = new Rectangle(Width / 2 - 2, 4, 4, Math.Max(1, Height - 8));
+            using (GraphicsPath path = Theme.Round(track, 2))
+            {
+                using (SolidBrush brush = new SolidBrush(Theme.WithAlpha(Theme.Line, 130)))
+                    g.FillPath(brush, path);
+            }
+
+            Rectangle thumb = Thumb();
+            Color color = Theme.Blend(Theme.Line, Theme.Text, dragging ? 0.55 : (hover ? 0.38 : 0.24));
+            using (GraphicsPath path = Theme.Round(thumb, 4))
+            {
+                using (SolidBrush brush = new SolidBrush(color))
+                    g.FillPath(brush, path);
+            }
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            hover = true;
+            Invalidate();
+            base.OnMouseEnter(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            hover = false;
+            if (!dragging) Cursor = Cursors.Default;
+            Invalidate();
+            base.OnMouseLeave(e);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left)
+            {
+                base.OnMouseDown(e);
+                return;
+            }
+            Rectangle thumb = Thumb();
+            dragging = true;
+            if (thumb.Contains(e.Location))
+            {
+                grabOffset = e.Y - thumb.Top;
+            }
+            else
+            {
+                int thumbH = ThumbHeight();
+                grabOffset = thumbH / 2;
+                ScrollTo(e.Y - grabOffset, thumbH);
+            }
+            Capture = true;
+            Cursor = Cursors.SizeNS;
+            Invalidate();
+            base.OnMouseDown(e);
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            hover = ClientRectangle.Contains(e.Location);
+            if (dragging)
+            {
+                int thumbH = ThumbHeight();
+                ScrollTo(e.Y - grabOffset, thumbH);
+            }
+            else
+            {
+                Cursor = hover ? Cursors.Hand : Cursors.Default;
+            }
+            Invalidate();
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            dragging = false;
+            Capture = false;
+            Cursor = hover ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+            base.OnMouseUp(e);
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            if (view != null)
+            {
+                int notches = e.Delta / 120;
+                int step = Math.Max(48, Height / 4);
+                int maxVal = MaxValue();
+                int val = Math.Min(maxVal, Math.Max(0, -view.AutoScrollPosition.Y - notches * step));
+                view.AutoScrollPosition = new Point(0, val);
+                Invalidate();
+            }
+            base.OnMouseWheel(e);
         }
     }
 
@@ -394,16 +642,32 @@ namespace Wmt
             }
 
             repoRect = new Rectangle(14, 114, Width - 28, 30);
+            string repoText = Loc.T("app.repo");
+            int repoTextWidth;
             using (Font link = Theme.Font(8.5f, true))
             {
                 Color color = repoHover ? Color.White : Theme.WithAlpha(Color.White, 195);
-                TextRenderer.DrawText(g, Loc.T("app.repo") + "  \uE76C", link, repoRect, color,
+                TextRenderer.DrawText(g, repoText, link, repoRect, color,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                repoTextWidth = TextRenderer.MeasureText(g, repoText, link).Width;
+
+                int ax = repoRect.Left + repoTextWidth + 8;
+                int ay = repoRect.Top + repoRect.Height / 2;
+                Point tail = new Point(ax, ay + 4);
+                Point head = new Point(ax + 8, ay - 4);
+                using (Pen pen = new Pen(color, 1.6f))
+                {
+                    pen.StartCap = LineCap.Round;
+                    pen.EndCap = LineCap.Round;
+                    g.DrawLine(pen, tail, head);
+                    g.DrawLine(pen, head, new Point(head.X - 4, head.Y));
+                    g.DrawLine(pen, head, new Point(head.X, head.Y + 4));
+                }
             }
             if (repoHover)
             {
                 using (Pen pen = new Pen(Theme.WithAlpha(Color.White, 90)))
-                    g.DrawLine(pen, repoRect.Left, repoRect.Bottom - 6, repoRect.Left + 120, repoRect.Bottom - 6);
+                    g.DrawLine(pen, repoRect.Left, repoRect.Bottom - 6, repoRect.Left + repoTextWidth + 13, repoRect.Bottom - 6);
             }
         }
     }

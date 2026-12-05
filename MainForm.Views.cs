@@ -50,6 +50,7 @@ namespace Wmt
             layout.Controls.Add(hero, 0, 0);
             layout.Controls.Add(flow, 0, 1);
             body.Controls.Add(layout);
+            Theme.AttachScroll(body, flow);
             return page;
         }
 
@@ -104,6 +105,7 @@ namespace Wmt
             flow.Controls.Add(link);
             flow.Controls.Add(actions);
             body.Controls.Add(flow);
+            Theme.AttachScroll(body, flow);
             return page;
         }
 
@@ -158,6 +160,7 @@ namespace Wmt
             flow.Controls.Add(link);
             flow.Controls.Add(actions);
             body.Controls.Add(flow);
+            Theme.AttachScroll(body, flow);
             return page;
         }
 
