@@ -107,44 +107,63 @@ namespace Wmt
 
             // Pause Windows Update until a chosen date.
             Panel pauseUpdate = Group(Loc.T("tools.pauseUpdate"), Loc.T("tools.pauseUpdateDesc"), Theme.Yellow);
-            pauseUpdate.Height = 188;
+            pauseUpdate.Height = 204;
 
-            FlowLayoutPanel pauseRow = new FlowLayoutPanel();
-            pauseRow.Dock = DockStyle.Fill;
-            pauseRow.BackColor = Theme.Panel;
-            pauseRow.WrapContents = true;
+            TableLayoutPanel pauseLayout = new TableLayoutPanel();
+            pauseLayout.Dock = DockStyle.Fill;
+            pauseLayout.ColumnCount = 1;
+            pauseLayout.RowCount = 2;
+            pauseLayout.BackColor = Theme.Panel;
+            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            TableLayoutPanel pauseDateRow = new TableLayoutPanel();
+            pauseDateRow.Dock = DockStyle.Fill;
+            pauseDateRow.ColumnCount = 2;
+            pauseDateRow.RowCount = 1;
+            pauseDateRow.BackColor = Theme.Panel;
+            pauseDateRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96));
+            pauseDateRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
             Label pauseLabel = Theme.Label(Loc.T("tools.pauseUntil"), 9.5f, false, Theme.Text);
-            pauseLabel.AutoSize = true;
-            pauseLabel.Margin = new Padding(0, 9, 10, 0);
+            pauseLabel.Dock = DockStyle.Fill;
+            pauseLabel.TextAlign = ContentAlignment.MiddleLeft;
 
             DateTimePicker until = new DateTimePicker();
             until.Format = DateTimePickerFormat.Custom;
             until.CustomFormat = "dd MMMM yyyy";
             until.ShowCheckBox = false;
+            until.ShowUpDown = true;
+            until.Dock = DockStyle.Fill;
             until.MinDate = DateTime.Today;
-            until.MaxDate = DateTime.Today.AddYears(5);
+            until.MaxDate = DateTime.Today.AddYears(10);
             until.Value = DateTime.Today.AddDays(7);
-            until.Width = 170;
-            until.Height = 32;
             until.Font = Theme.Font(10f, false);
-            until.Margin = new Padding(0, 4, 10, 4);
+            until.Margin = new Padding(0, 5, 0, 5);
+
+            FlowLayoutPanel pauseButtons = new FlowLayoutPanel();
+            pauseButtons.Dock = DockStyle.Fill;
+            pauseButtons.BackColor = Theme.Panel;
+            pauseButtons.WrapContents = true;
+            pauseButtons.Padding = new Padding(0, 6, 0, 0);
 
             Button pauseApply = Theme.Flat(Loc.T("tools.pauseApply"), Theme.Yellow);
             pauseApply.Width = 150;
-            pauseApply.Margin = new Padding(0, 4, 8, 4);
+            pauseApply.Margin = new Padding(0, 0, 8, 4);
             pauseApply.Click += delegate { PauseWindowsUpdate(until.Value); };
 
             Button pauseResume = Theme.Flat(Loc.T("tools.pauseResume"), Theme.Accent2);
             pauseResume.Width = 150;
-            pauseResume.Margin = new Padding(0, 4, 0, 4);
+            pauseResume.Margin = new Padding(0, 0, 0, 4);
             pauseResume.Click += delegate { ResumeWindowsUpdate(); };
 
-            pauseRow.Controls.Add(pauseLabel);
-            pauseRow.Controls.Add(until);
-            pauseRow.Controls.Add(pauseApply);
-            pauseRow.Controls.Add(pauseResume);
-            Actions(pauseUpdate).Controls.Add(pauseRow);
+            pauseDateRow.Controls.Add(pauseLabel, 0, 0);
+            pauseDateRow.Controls.Add(until, 1, 0);
+            pauseButtons.Controls.Add(pauseApply);
+            pauseButtons.Controls.Add(pauseResume);
+            pauseLayout.Controls.Add(pauseDateRow, 0, 0);
+            pauseLayout.Controls.Add(pauseButtons, 0, 1);
+            Actions(pauseUpdate).Controls.Add(pauseLayout);
             flow.Controls.Add(pauseUpdate);
 
             // Disable Windows Update.
@@ -457,6 +476,10 @@ namespace Wmt
                 bool ok = await Task.Run((Func<bool>)delegate { return SetPauseRegistry(target); });
                 if (ok)
                 {
+                    // Stop Windows Update Medic so it cannot clamp or reset the pause back to ~1 month.
+                    await Runner.RunAsync("sc.exe", "stop WaaSMedicSvc", null);
+                    await Runner.RunAsync("sc.exe", "config WaaSMedicSvc start= disabled", null);
+
                     string shown = until.Date.ToString("dd MMMM yyyy", CultureInfo.CurrentCulture);
                     SetProgress(toolsBar, toolsLabel, 100, Loc.F("tools.pauseOk", shown));
                     SetStatus(Loc.F("tools.pauseOk", shown));
@@ -489,6 +512,9 @@ namespace Wmt
                 SetStatus(Loc.T("tools.pauseResume"));
                 SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.pauseResume"));
                 bool ok = await Task.Run((Func<bool>)delegate { return ClearPauseRegistry(); });
+                // Restore Windows Update Medic.
+                await Runner.RunAsync("sc.exe", "config WaaSMedicSvc start= demand", null);
+                await Runner.RunAsync("sc.exe", "start WaaSMedicSvc", null);
                 string msg = ok ? Loc.T("tools.pauseResumeOk") : Loc.T("tools.pauseFail");
                 SetProgress(toolsBar, toolsLabel, ok ? 100 : 0, msg);
                 SetStatus(msg);

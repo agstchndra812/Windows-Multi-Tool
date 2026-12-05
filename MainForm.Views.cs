@@ -16,7 +16,7 @@ namespace Wmt
             layout.ColumnCount = 1;
             layout.RowCount = 2;
             layout.BackColor = Theme.Bg;
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 154));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 168));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             HeroBanner hero = new HeroBanner(
@@ -25,33 +25,39 @@ namespace Wmt
                 Loc.T("dash.chip.live"),
                 Loc.T("dash.chip.cancel"));
             hero.Dock = DockStyle.Fill;
-            hero.Margin = new Padding(0, 0, 0, 12);
+            hero.Margin = new Padding(0, 0, 0, 14);
 
-            FlowLayoutPanel flow = new FlowLayoutPanel();
-            flow.Dock = DockStyle.Fill;
-            flow.BackColor = Theme.Bg;
-            flow.WrapContents = true;
-            flow.AutoScroll = true;
-            flow.Padding = new Padding(0, 0, 0, 0);
+            TableLayoutPanel cards = new TableLayoutPanel();
+            cards.Dock = DockStyle.Fill;
+            cards.ColumnCount = 3;
+            cards.RowCount = 2;
+            cards.BackColor = Theme.Bg;
+            cards.GrowStyle = TableLayoutPanelGrowStyle.FixedSize;
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333f));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333f));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.334f));
+            cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
+            cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
 
-            flow.Controls.Add(new Card(Loc.T("card.activate.title"), Loc.T("card.activate.desc"), Theme.Yellow,
-                delegate { ShowView(ViewActivate); }, Theme.IconActivate));
-            flow.Controls.Add(new Card(Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Color.FromArgb(251, 146, 60),
-                delegate { ShowView(ViewCtt); }, Theme.IconCtt));
-            flow.Controls.Add(new Card(Loc.T("card.repair.title"), Loc.T("card.repair.desc"), Theme.Accent,
-                delegate { ShowView(ViewRepair); }, Theme.IconRepair));
-            flow.Controls.Add(new Card(Loc.T("card.cleaner.title"), Loc.T("card.cleaner.desc"), Theme.Green,
-                delegate { ShowView(ViewCleaner); }, Theme.IconCleaner));
-            flow.Controls.Add(new Card(Loc.T("card.info.title"), Loc.T("card.info.desc"), Color.FromArgb(167, 139, 250),
-                delegate { ShowView(ViewInfo); }, Theme.IconInfo));
-            flow.Controls.Add(new Card(Loc.T("card.tools.title"), Loc.T("card.tools.desc"), Theme.Pink,
-                delegate { ShowView(ViewTools); }, Theme.IconTools));
+            AddCard(cards, 0, 0, Loc.T("card.activate.title"), Loc.T("card.activate.desc"), Theme.Yellow, delegate { ShowView(ViewActivate); }, Theme.IconActivate);
+            AddCard(cards, 1, 0, Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Color.FromArgb(251, 146, 60), delegate { ShowView(ViewCtt); }, Theme.IconCtt);
+            AddCard(cards, 2, 0, Loc.T("card.repair.title"), Loc.T("card.repair.desc"), Theme.Accent, delegate { ShowView(ViewRepair); }, Theme.IconRepair);
+            AddCard(cards, 0, 1, Loc.T("card.cleaner.title"), Loc.T("card.cleaner.desc"), Theme.Green, delegate { ShowView(ViewCleaner); }, Theme.IconCleaner);
+            AddCard(cards, 1, 1, Loc.T("card.info.title"), Loc.T("card.info.desc"), Color.FromArgb(167, 139, 250), delegate { ShowView(ViewInfo); }, Theme.IconInfo);
+            AddCard(cards, 2, 1, Loc.T("card.tools.title"), Loc.T("card.tools.desc"), Theme.Pink, delegate { ShowView(ViewTools); }, Theme.IconTools);
 
             layout.Controls.Add(hero, 0, 0);
-            layout.Controls.Add(flow, 0, 1);
+            layout.Controls.Add(cards, 0, 1);
             body.Controls.Add(layout);
-            Theme.AttachScroll(body, flow);
             return page;
+        }
+
+        private void AddCard(TableLayoutPanel cards, int col, int row, string title, string desc, Color accent, EventHandler onClick, string glyph)
+        {
+            Card card = new Card(title, desc, accent, onClick, glyph);
+            card.Dock = DockStyle.Fill;
+            card.Margin = new Padding(0, 0, 12, 12);
+            cards.Controls.Add(card, col, row);
         }
 
         private Control BuildActivate()
