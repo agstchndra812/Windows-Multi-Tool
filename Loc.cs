@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.2.1", "Versi 1.2.1");
+            A("app.version", "Version 1.2.2", "Versi 1.2.2");
             A("app.repo", "Source on GitHub", "Sumber di GitHub");
             A("app.admin", "Administrator", "Administrator");
 

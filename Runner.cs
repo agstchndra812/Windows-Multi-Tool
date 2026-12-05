@@ -19,11 +19,18 @@ namespace Wmt
         {
             return Task.Run<int>(delegate
             {
-                return Run(fileName, arguments, onLine, token);
+                // SFC and DISM only write their progress when they own a
+                // real console, so prefer a pseudo console when available.
+                if (ConsoleRunner.IsSupported)
+                {
+                    int code = ConsoleRunner.Run(fileName, arguments, onLine, token);
+                    if (code != ConsoleRunner.StartFailure) return code;
+                }
+                return RunRedirected(fileName, arguments, onLine, token);
             });
         }
 
-        private static int Run(string fileName, string arguments, Action<string> onLine, CancellationToken token)
+        private static int RunRedirected(string fileName, string arguments, Action<string> onLine, CancellationToken token)
         {
             if (token.IsCancellationRequested) return -2;
             int code = -1;
@@ -128,24 +135,30 @@ namespace Wmt
             onLine(trimmed);
         }
 
+        internal static void KillTree(int pid)
+        {
+            if (pid <= 0) return;
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("taskkill.exe", "/PID " + pid + " /T /F");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.RedirectStandardOutput = true;
+                psi.RedirectStandardError = true;
+                using (Process killer = Process.Start(psi))
+                {
+                    killer.WaitForExit(4000);
+                }
+            }
+            catch { }
+        }
+
         private static void KillTree(Process p)
         {
             try
             {
                 if (p.HasExited) return;
-                try
-                {
-                    ProcessStartInfo psi = new ProcessStartInfo("taskkill.exe", "/PID " + p.Id + " /T /F");
-                    psi.UseShellExecute = false;
-                    psi.CreateNoWindow = true;
-                    psi.RedirectStandardOutput = true;
-                    psi.RedirectStandardError = true;
-                    using (Process killer = Process.Start(psi))
-                    {
-                        killer.WaitForExit(4000);
-                    }
-                }
-                catch { }
+                KillTree(p.Id);
                 try { if (!p.HasExited) p.Kill(); }
                 catch { }
             }
