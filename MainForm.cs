@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Text.RegularExpressions;
@@ -313,11 +314,57 @@ namespace Wmt
         private void SetBusy(bool value)
         {
             busy = value;
+
+            // Disabling the focused button makes WinForms move focus, which on an
+            // AutoScroll panel scrolls back to the top. Preserve scroll positions
+            // and clear focus first so no automatic scrolling happens.
+            List<ScrollState> scrollState = new List<ScrollState>();
+            CaptureScroll(host, scrollState);
+            ActiveControl = null;
+
             SetButtonsEnabled(host, !value);
             SetButtonsEnabled(navList, !value);
+
             if (statusDot != null && !statusDot.IsDisposed)
                 statusDot.DotColor = value ? Theme.Yellow : Theme.Green;
             UpdateCancelButton();
+
+            RestoreScroll(scrollState);
+        }
+
+        private struct ScrollState
+        {
+            public ScrollableControl Control;
+            public Point Position;
+        }
+
+        private static void CaptureScroll(Control root, List<ScrollState> list)
+        {
+            if (root == null) return;
+            ScrollableControl sc = root as ScrollableControl;
+            if (sc != null && sc.AutoScroll)
+            {
+                list.Add(new ScrollState { Control = sc, Position = sc.AutoScrollPosition });
+            }
+            Control[] snapshot = new Control[root.Controls.Count];
+            root.Controls.CopyTo(snapshot, 0);
+            foreach (Control c in snapshot) CaptureScroll(c, list);
+        }
+
+        private static void RestoreScroll(List<ScrollState> list)
+        {
+            foreach (ScrollState s in list)
+            {
+                if (s.Control == null || s.Control.IsDisposed) continue;
+                try
+                {
+                    Point restore = new Point(-s.Position.X, -s.Position.Y);
+                    s.Control.AutoScrollPosition = restore;
+                    s.Control.Update();
+                    s.Control.AutoScrollPosition = restore;
+                }
+                catch { }
+            }
         }
 
         private static void SetButtonsEnabled(Control parent, bool enabled)
