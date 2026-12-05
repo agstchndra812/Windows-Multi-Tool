@@ -132,6 +132,8 @@ namespace Wmt
     {
         [DllImport("user32.dll")]
         private static extern int ShowScrollBar(IntPtr hWnd, int wBar, bool bShow);
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern int SetWindowTheme(IntPtr hWnd, string pszSubAppName, string pszSubIdList);
         private const int SB_VERT = 1;
 
         private readonly ScrollableControl view;
@@ -160,7 +162,7 @@ namespace Wmt
             if (bound || view == null) return;
             bound = true;
             view.Scroll += delegate { HideNative(); Invalidate(); };
-            view.MouseWheel += delegate { Invalidate(); };
+            view.MouseWheel += delegate { HideNative(); Invalidate(); };
             view.Layout += delegate { Sync(); };
             view.ControlAdded += delegate { Sync(); };
             view.ControlRemoved += delegate { Sync(); };
@@ -193,7 +195,11 @@ namespace Wmt
         {
             if (view != null && view.IsHandleCreated)
             {
-                try { ShowScrollBar(view.Handle, SB_VERT, false); }
+                try
+                {
+                    ShowScrollBar(view.Handle, SB_VERT, false);
+                    SetWindowTheme(view.Handle, string.Empty, string.Empty);
+                }
                 catch { }
             }
         }
