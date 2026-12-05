@@ -1,10 +1,14 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace Wmt
 {
@@ -100,6 +104,81 @@ namespace Wmt
             flow.Controls.Add(bios);
             flow.Controls.Add(icons);
             flow.Controls.Add(timer);
+
+            // Pause Windows Update until a chosen date.
+            Panel pauseUpdate = Group(Loc.T("tools.pauseUpdate"), Loc.T("tools.pauseUpdateDesc"), Theme.Yellow);
+            pauseUpdate.Height = 188;
+
+            FlowLayoutPanel pauseRow = new FlowLayoutPanel();
+            pauseRow.Dock = DockStyle.Fill;
+            pauseRow.BackColor = Theme.Panel;
+            pauseRow.WrapContents = true;
+
+            Label pauseLabel = Theme.Label(Loc.T("tools.pauseUntil"), 9.5f, false, Theme.Text);
+            pauseLabel.AutoSize = true;
+            pauseLabel.Margin = new Padding(0, 9, 10, 0);
+
+            DateTimePicker until = new DateTimePicker();
+            until.Format = DateTimePickerFormat.Custom;
+            until.CustomFormat = "dd MMMM yyyy";
+            until.ShowCheckBox = false;
+            until.MinDate = DateTime.Today;
+            until.MaxDate = DateTime.Today.AddYears(5);
+            until.Value = DateTime.Today.AddDays(7);
+            until.Width = 170;
+            until.Height = 32;
+            until.Font = Theme.Font(10f, false);
+            until.Margin = new Padding(0, 4, 10, 4);
+
+            Button pauseApply = Theme.Flat(Loc.T("tools.pauseApply"), Theme.Yellow);
+            pauseApply.Width = 150;
+            pauseApply.Margin = new Padding(0, 4, 8, 4);
+            pauseApply.Click += delegate { PauseWindowsUpdate(until.Value); };
+
+            Button pauseResume = Theme.Flat(Loc.T("tools.pauseResume"), Theme.Accent2);
+            pauseResume.Width = 150;
+            pauseResume.Margin = new Padding(0, 4, 0, 4);
+            pauseResume.Click += delegate { ResumeWindowsUpdate(); };
+
+            pauseRow.Controls.Add(pauseLabel);
+            pauseRow.Controls.Add(until);
+            pauseRow.Controls.Add(pauseApply);
+            pauseRow.Controls.Add(pauseResume);
+            Actions(pauseUpdate).Controls.Add(pauseRow);
+            flow.Controls.Add(pauseUpdate);
+
+            // Disable Windows Update.
+            Panel disableUpdate = Group(Loc.T("tools.disableUpdate"), Loc.T("tools.disableUpdateDesc"), Theme.Red);
+            Button disableUpdateButton = Theme.Flat(Loc.T("tools.disableUpdate"), Theme.Red);
+            disableUpdateButton.Width = 220;
+            disableUpdateButton.Click += delegate { DisableWindowsUpdate(); };
+            Actions(disableUpdate).Controls.Add(disableUpdateButton);
+            flow.Controls.Add(disableUpdate);
+
+            // Disable Microsoft Defender.
+            Panel disableDefender = Group(Loc.T("tools.disableDefender"), Loc.T("tools.disableDefenderDesc"), Theme.Red);
+            Button disableDefenderButton = Theme.Flat(Loc.T("tools.disableDefender"), Theme.Red);
+            disableDefenderButton.Width = 200;
+            disableDefenderButton.Click += delegate { DisableDefender(); };
+            Actions(disableDefender).Controls.Add(disableDefenderButton);
+            flow.Controls.Add(disableDefender);
+
+            // Clean RAM.
+            Panel cleanRam = Group(Loc.T("tools.cleanRam"), Loc.T("tools.cleanRamDesc"), Theme.Accent);
+            Button cleanRamButton = Theme.Flat(Loc.T("tools.cleanRam"), Theme.Accent);
+            cleanRamButton.Width = 160;
+            cleanRamButton.Click += delegate { CleanRam(); };
+            Actions(cleanRam).Controls.Add(cleanRamButton);
+            flow.Controls.Add(cleanRam);
+
+            // Clear File Explorer history.
+            Panel clearHistory = Group(Loc.T("tools.clearHistory"), Loc.T("tools.clearHistoryDesc"), Theme.Green);
+            Button clearHistoryButton = Theme.Flat(Loc.T("tools.clearHistory"), Theme.Green);
+            clearHistoryButton.Width = 240;
+            clearHistoryButton.Click += delegate { ClearExplorerHistory(); };
+            Actions(clearHistory).Controls.Add(clearHistoryButton);
+            flow.Controls.Add(clearHistory);
+
             body.Controls.Add(flow);
             Theme.AttachScroll(body, flow);
             return page;
@@ -345,6 +424,437 @@ namespace Wmt
             {
                 SetBusy(false);
             }
+        }
+
+        // ---- Pause Windows Update ----
+
+        private const string UpdateSettingsKey = @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings";
+        private static readonly string[] PauseValueNames = new string[]
+        {
+            "PauseUpdatesStartTime",
+            "PauseUpdatesExpiryTime",
+            "PauseFeatureUpdatesStartTime",
+            "PauseFeatureUpdatesEndTime",
+            "PauseQualityUpdatesStartTime",
+            "PauseQualityUpdatesEndTime"
+        };
+
+        private async Task PauseWindowsUpdate(DateTime until)
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            // Pause through the end of the chosen day.
+            DateTime target = until.Date.AddDays(1);
+
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.pauseUpdate"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.pauseUpdate"));
+                bool ok = await Task.Run((Func<bool>)delegate { return SetPauseRegistry(target); });
+                if (ok)
+                {
+                    string shown = until.Date.ToString("dd MMMM yyyy", CultureInfo.CurrentCulture);
+                    SetProgress(toolsBar, toolsLabel, 100, Loc.F("tools.pauseOk", shown));
+                    SetStatus(Loc.F("tools.pauseOk", shown));
+                    MessageBox.Show(Loc.F("tools.pauseOk", shown), Loc.T("tools.pauseUpdate"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.pauseFail"));
+                    SetStatus(Loc.T("tools.pauseFail"));
+                    MessageBox.Show(Loc.T("tools.pauseFail"), Loc.T("tools.pauseUpdate"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private async Task ResumeWindowsUpdate()
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.pauseResume"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.pauseResume"));
+                bool ok = await Task.Run((Func<bool>)delegate { return ClearPauseRegistry(); });
+                string msg = ok ? Loc.T("tools.pauseResumeOk") : Loc.T("tools.pauseFail");
+                SetProgress(toolsBar, toolsLabel, ok ? 100 : 0, msg);
+                SetStatus(msg);
+                MessageBox.Show(msg, Loc.T("tools.pauseUpdate"), MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private static bool SetPauseRegistry(DateTime until)
+        {
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(UpdateSettingsKey, true))
+                {
+                    RegistryKey target = key;
+                    if (target == null) target = Registry.LocalMachine.CreateSubKey(UpdateSettingsKey);
+                    if (target == null) return false;
+                    try
+                    {
+                        string start = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+                        string end = until.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+                        target.SetValue("PauseUpdatesStartTime", start, RegistryValueKind.String);
+                        target.SetValue("PauseUpdatesExpiryTime", end, RegistryValueKind.String);
+                        target.SetValue("PauseFeatureUpdatesStartTime", start, RegistryValueKind.String);
+                        target.SetValue("PauseFeatureUpdatesEndTime", end, RegistryValueKind.String);
+                        target.SetValue("PauseQualityUpdatesStartTime", start, RegistryValueKind.String);
+                        target.SetValue("PauseQualityUpdatesEndTime", end, RegistryValueKind.String);
+                        return true;
+                    }
+                    finally
+                    {
+                        if (target != key && target != null) target.Close();
+                    }
+                }
+            }
+            catch { return false; }
+        }
+
+        private static bool ClearPauseRegistry()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(UpdateSettingsKey, true))
+                {
+                    if (key != null)
+                    {
+                        foreach (string name in PauseValueNames)
+                        {
+                            try { key.DeleteValue(name, false); } catch { }
+                        }
+                    }
+                }
+                return true;
+            }
+            catch { return false; }
+        }
+
+        // ---- Disable Windows Update ----
+
+        private async Task DisableWindowsUpdate()
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (MessageBox.Show(Loc.T("tools.disableUpdateConfirm"), Loc.T("tools.disableUpdate"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.disableUpdate"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.disableUpdate"));
+
+                await Runner.RunAsync("sc.exe", "stop wuauserv", null);
+                int configCode = await Runner.RunAsync("sc.exe", "config wuauserv start= disabled", null);
+
+                await Runner.RunAsync("sc.exe", "stop WaaSMedicSvc", null);
+                await Runner.RunAsync("sc.exe", "config WaaSMedicSvc start= disabled", null);
+                await Runner.RunAsync("sc.exe", "stop UsoSvc", null);
+                await Runner.RunAsync("sc.exe", "config UsoSvc start= disabled", null);
+
+                try
+                {
+                    const string policyPath = @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU";
+                    using (RegistryKey key = Registry.LocalMachine.OpenSubKey(policyPath, true))
+                    {
+                        RegistryKey target = key;
+                        if (target == null) target = Registry.LocalMachine.CreateSubKey(policyPath);
+                        if (target != null)
+                        {
+                            try { target.SetValue("NoAutoUpdate", 1, RegistryValueKind.DWord); }
+                            finally { if (target != key) target.Close(); }
+                        }
+                    }
+                }
+                catch { }
+
+                bool ok = configCode == 0;
+                string msg = ok ? Loc.T("tools.disableUpdateOk") : Loc.T("tools.disableUpdateFail");
+                SetProgress(toolsBar, toolsLabel, ok ? 100 : 0, msg);
+                SetStatus(msg);
+                MessageBox.Show(msg, Loc.T("tools.disableUpdate"), MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.disableUpdateFail"));
+                SetStatus(Loc.T("tools.disableUpdateFail"));
+                MessageBox.Show(Loc.T("tools.disableUpdateFail") + "\n\n" + ex.Message, Loc.T("tools.disableUpdate"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        // ---- Disable Microsoft Defender ----
+
+        private async Task DisableDefender()
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (MessageBox.Show(Loc.T("tools.disableDefenderConfirm"), Loc.T("tools.disableDefender"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.disableDefender"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.disableDefender"));
+
+                await Task.Run((Action)delegate { SetDefenderRegistry(); });
+
+                await Runner.RunAsync("sc.exe", "stop WinDefend", null);
+                await Runner.RunAsync("sc.exe", "config WinDefend start= disabled", null);
+
+                string ps =
+                    "try { Set-MpPreference -DisableRealtimeMonitoring `$true; } catch {};" +
+                    "try { Set-MpPreference -DisableBehaviorMonitoring `$true; } catch {};" +
+                    "try { Set-MpPreference -DisableIOAVProtection `$true; } catch {};" +
+                    "try { Set-MpPreference -DisableScriptScanning `$true; } catch {};" +
+                    "try { Set-MpPreference -DisableScanOnRealtimeEnable `$true; } catch {};" +
+                    "try { Set-MpPreference -DisableArchiveScanning `$true; } catch {};" +
+                    "try { Set-MpPreference -DisableRemovableDriveScanning `$true; } catch {};" +
+                    "try { Set-MpPreference -DisableIntrusionPreventionSystem `$true; } catch {};" +
+                    "try { Set-MpPreference -MAPSReporting Disabled; } catch {};" +
+                    "try { Set-MpPreference -SubmitSamplesConsent NeverSend; } catch {};" +
+                    "try { Set-MpPreference -PUAProtection Disabled; } catch {};" +
+                    "try { Set-MpPreference -DisableTamperProtection `$true; } catch {};" +
+                    "(Get-MpPreference).DisableRealtimeMonitoring";
+
+                StringBuilder captured = new StringBuilder();
+                await Runner.RunAsync("powershell.exe",
+                    "-NoProfile -ExecutionPolicy Bypass -Command \"" + ps.Replace("\"", "`\"") + "\"",
+                    delegate(string line) { if (!string.IsNullOrWhiteSpace(line)) captured.AppendLine(line.Trim()); });
+
+                bool realtimeOff = captured.ToString().Trim().EndsWith("True", StringComparison.OrdinalIgnoreCase);
+                string msg = realtimeOff ? Loc.T("tools.disableDefenderOk") : Loc.T("tools.disableDefenderFail");
+                SetProgress(toolsBar, toolsLabel, realtimeOff ? 100 : 0, msg);
+                SetStatus(msg);
+                MessageBox.Show(msg, Loc.T("tools.disableDefender"), MessageBoxButtons.OK, realtimeOff ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.disableDefenderFail"));
+                SetStatus(Loc.T("tools.disableDefenderFail"));
+                MessageBox.Show(Loc.T("tools.disableDefenderFail") + "\n\n" + ex.Message, Loc.T("tools.disableDefender"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private static void SetDefenderRegistry()
+        {
+            const string defender = @"SOFTWARE\Policies\Microsoft\Windows Defender";
+            const string realtime = defender + @"\Real-Time Protection";
+            const string spyNet = defender + @"\SpyNet";
+
+            SetDword(defender, "DisableAntiSpyware", 1);
+            SetDword(defender, "DisableAntiVirus", 1);
+            SetDword(defender, "DisableRealtimeMonitoring", 1);
+            SetDword(defender, "DisableBehaviorMonitoring", 1);
+            SetDword(defender, "DisableOnAccessProtection", 1);
+            SetDword(defender, "DisableScanOnRealtimeEnable", 1);
+            SetDword(defender, "DisableIOAVProtection", 1);
+            SetDword(defender, "DisableSpecialRunningModes", 1);
+            SetDword(defender, "DisableRoutinelyTakingAction", 1);
+            SetDword(defender, "ServiceKeepAlive", 0);
+            SetDword(defender, "AllowFastServiceStartup", 0);
+
+            SetDword(realtime, "DisableRealtimeMonitoring", 1);
+            SetDword(realtime, "DisableBehaviorMonitoring", 1);
+            SetDword(realtime, "DisableOnAccessProtection", 1);
+            SetDword(realtime, "DisableScanOnRealtimeEnable", 1);
+            SetDword(realtime, "DisableIOAVProtection", 1);
+
+            SetDword(spyNet, "SpyNetReporting", 0);
+            SetDword(spyNet, "SubmitSamplesConsent", 2);
+
+            SetDword(@"SOFTWARE\Microsoft\Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", 1);
+        }
+
+        private static void SetDword(string path, string name, int value)
+        {
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(path, true))
+                {
+                    RegistryKey target = key;
+                    if (target == null) target = Registry.LocalMachine.CreateSubKey(path);
+                    if (target == null) return;
+                    try { target.SetValue(name, value, RegistryValueKind.DWord); }
+                    finally { if (target != key) target.Close(); }
+                }
+            }
+            catch { }
+        }
+
+        // ---- Clean RAM ----
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetProcessWorkingSetSize(IntPtr hProcess, IntPtr dwMinimumWorkingSetSize, IntPtr dwMaximumWorkingSetSize);
+
+        private async Task CleanRam()
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.cleanRam"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.cleanRam"));
+                await Task.Run((Action)delegate { TrimWorkingSets(); });
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                SetProgress(toolsBar, toolsLabel, 100, Loc.T("tools.cleanRamOk"));
+                SetStatus(Loc.T("tools.cleanRamOk"));
+                MessageBox.Show(Loc.T("tools.cleanRamOk"), Loc.T("tools.cleanRam"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.cleanRamFail"));
+                SetStatus(Loc.T("tools.cleanRamFail"));
+                MessageBox.Show(Loc.T("tools.cleanRamFail") + "\n\n" + ex.Message, Loc.T("tools.cleanRam"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private static void TrimWorkingSets()
+        {
+            int self = Process.GetCurrentProcess().Id;
+            Process[] all = Process.GetProcesses();
+            foreach (Process p in all)
+            {
+                try
+                {
+                    if (p.Id == self) continue;
+                    SetProcessWorkingSetSize(p.Handle, new IntPtr(-1), new IntPtr(-1));
+                }
+                catch { }
+                finally { try { p.Dispose(); } catch { } }
+            }
+            try { SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, new IntPtr(-1), new IntPtr(-1)); }
+            catch { }
+        }
+
+        // ---- Clear File Explorer history ----
+
+        private async Task ClearExplorerHistory()
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.clearHistory"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.clearHistory"));
+                await Task.Run((Action)delegate { ClearRecent(); });
+                SetProgress(toolsBar, toolsLabel, 100, Loc.T("tools.clearHistoryOk"));
+                SetStatus(Loc.T("tools.clearHistoryOk"));
+                MessageBox.Show(Loc.T("tools.clearHistoryOk"), Loc.T("tools.clearHistory"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.clearHistoryFail"));
+                SetStatus(Loc.T("tools.clearHistoryFail"));
+                MessageBox.Show(Loc.T("tools.clearHistoryFail") + "\n\n" + ex.Message, Loc.T("tools.clearHistory"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private static void ClearRecent()
+        {
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string recent = Path.Combine(appData, "Microsoft", "Windows", "Recent");
+            ClearFolderFiles(recent);
+            ClearFolderFiles(Path.Combine(recent, "AutomaticDestinations"));
+            ClearFolderFiles(Path.Combine(recent, "CustomDestinations"));
+
+            const string explorer = @"Software\Microsoft\Windows\CurrentVersion\Explorer";
+            ClearRegistryKeyValues(explorer + @"\RecentDocs");
+            ClearRegistrySubKeys(explorer + @"\RecentDocs");
+            ClearRegistryKeyValues(explorer + @"\TypedPaths");
+            ClearRegistryKeyValues(explorer + @"\RunMRU");
+            ClearRegistryKeyValues(explorer + @"\WordWheelQuery");
+        }
+
+        private static void ClearFolderFiles(string folder)
+        {
+            try
+            {
+                if (!Directory.Exists(folder)) return;
+                foreach (string file in Directory.GetFiles(folder)) TryDelete(file);
+            }
+            catch { }
+        }
+
+        private static void ClearRegistryKeyValues(string path)
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(path, true))
+                {
+                    if (key == null) return;
+                    foreach (string name in key.GetValueNames()) key.DeleteValue(name, false);
+                }
+            }
+            catch { }
+        }
+
+        private static void ClearRegistrySubKeys(string path)
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(path, true))
+                {
+                    if (key == null) return;
+                    foreach (string sub in key.GetSubKeyNames())
+                    {
+                        try { key.DeleteSubKeyTree(sub); } catch { }
+                    }
+                }
+            }
+            catch { }
         }
     }
 }

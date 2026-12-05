@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.4", "Versi 1.4");
+            A("app.version", "Version 1.5", "Versi 1.5");
             A("app.repo", "Visit Repository", "Kunjungi Repositori");
             A("app.admin", "Administrator", "Administrator");
 
@@ -198,7 +198,7 @@ namespace Wmt
             A("info.loaded", "System information loaded.", "Informasi sistem dimuat.");
 
             A("tools.title", "System Tools", "Alat Sistem");
-            A("tools.sub", "Restart to firmware, reset the icon cache, or schedule a shutdown.", "Restart ke firmware, reset cache ikon, atau jadwalkan shutdown.");
+            A("tools.sub", "Firmware restart, Windows Update & Defender, cleanup, shutdown timer.", "Restart firmware, Windows Update & Defender, pembersihan, timer shutdown.");
             A("tools.bios", "Restart to BIOS / UEFI", "Restart ke BIOS / UEFI");
             A("tools.biosDesc", "Restart the PC and open firmware settings on next boot (UEFI only).", "Restart PC dan buka pengaturan firmware saat boot berikutnya (hanya UEFI).");
             A("tools.biosConfirm", "Restart now and open BIOS/UEFI settings?\n\nPlease save your work first.", "Restart sekarang dan buka pengaturan BIOS/UEFI?\n\nSimpan pekerjaan Anda terlebih dahulu.");
@@ -223,6 +223,37 @@ namespace Wmt
             A("tools.iconStepPercent", "Resetting icon cache... {0}%", "Mereset cache ikon... {0}%");
             A("tools.scheduling", "Scheduling shutdown...", "Menjadwalkan shutdown...");
             A("tools.cancelling", "Cancelling shutdown timer...", "Membatalkan timer shutdown...");
+
+            A("tools.pauseUpdate", "Pause Windows Update", "Jeda Windows Update");
+            A("tools.pauseUpdateDesc", "Pause feature and quality updates until a date you choose.", "Jeda update fitur dan kualitas sampai tanggal pilihan Anda.");
+            A("tools.pauseUntil", "Pause until", "Jeda sampai");
+            A("tools.pauseApply", "Pause Updates", "Jeda Update");
+            A("tools.pauseResume", "Resume Updates", "Lanjutkan Update");
+            A("tools.pauseOk", "Windows Update paused until {0}.", "Windows Update dijeda sampai {0}.");
+            A("tools.pauseResumeOk", "Windows Update pause removed.", "Jeda Windows Update dihapus.");
+            A("tools.pauseFail", "Could not change Windows Update settings. Run as administrator.", "Tidak bisa mengubah pengaturan Windows Update. Jalankan sebagai administrator.");
+
+            A("tools.disableUpdate", "Disable Windows Update", "Nonaktifkan Windows Update");
+            A("tools.disableUpdateDesc", "Stop and disable the Windows Update service so no updates are downloaded or installed.", "Hentikan dan nonaktifkan layanan Windows Update agar tidak ada update yang diunduh atau dipasang.");
+            A("tools.disableUpdateConfirm", "Disable Windows Update?\n\nYour PC will no longer download or install security updates. Continue?", "Nonaktifkan Windows Update?\n\nPC Anda tidak akan lagi mengunduh atau memasang update keamanan. Lanjutkan?");
+            A("tools.disableUpdateOk", "Windows Update service stopped and disabled.", "Layanan Windows Update dihentikan dan dinonaktifkan.");
+            A("tools.disableUpdateFail", "Could not disable Windows Update. Run as administrator.", "Tidak bisa menonaktifkan Windows Update. Jalankan sebagai administrator.");
+
+            A("tools.disableDefender", "Disable Defender", "Nonaktifkan Defender");
+            A("tools.disableDefenderDesc", "Turn off Microsoft Defender real-time protection, cloud protection, and tamper protection.", "Matikan proteksi real-time, proteksi cloud, dan tamper protection Microsoft Defender.");
+            A("tools.disableDefenderConfirm", "Disable Microsoft Defender?\n\nThis turns off real-time protection, cloud protection, and tamper protection, leaving your PC less safe. Continue?", "Nonaktifkan Microsoft Defender?\n\nIni mematikan proteksi real-time, proteksi cloud, dan tamper protection, membuat PC Anda kurang aman. Lanjutkan?");
+            A("tools.disableDefenderOk", "Microsoft Defender protections disabled.", "Proteksi Microsoft Defender dimatikan.");
+            A("tools.disableDefenderFail", "Could not disable Defender. Turn off Tamper Protection in Windows Security first, then run as administrator.", "Tidak bisa menonaktifkan Defender. Matikan Tamper Protection di Keamanan Windows terlebih dahulu, lalu jalankan sebagai administrator.");
+
+            A("tools.cleanRam", "Clean RAM", "Bersihkan RAM");
+            A("tools.cleanRamDesc", "Trim working sets and free unused memory.", "Rampingkan working set dan kosongkan memori tidak terpakai.");
+            A("tools.cleanRamOk", "RAM cleaned.", "RAM dibersihkan.");
+            A("tools.cleanRamFail", "Could not clean RAM.", "Tidak bisa membersihkan RAM.");
+
+            A("tools.clearHistory", "Clear File Explorer History", "Hapus Riwayat File Explorer");
+            A("tools.clearHistoryDesc", "Clear recent items, jump lists, and typed paths.", "Bersihkan item terbaru, jump list, dan path yang diketik.");
+            A("tools.clearHistoryOk", "File Explorer history cleared.", "Riwayat File Explorer dihapus.");
+            A("tools.clearHistoryFail", "Could not clear File Explorer history.", "Tidak bisa menghapus riwayat File Explorer.");
         }
 
         public static string T(string key)

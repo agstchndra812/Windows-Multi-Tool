@@ -22,7 +22,7 @@ Windows Multi Tool is designed for users who want a clear, guided way to perform
 - **Cancel and one-at-a-time** — long-running tasks can be cancelled, and other actions stay locked until the current task ends.
 - **Optional debloat** — launch Chris Titus Tech's WinUtil directly from the sidebar.
 - **Optional activation** — launch Microsoft Activation Scripts from the sidebar when needed.
-- **Practical utilities** — firmware restart, icon cache reset, and shutdown timer are available in the same app.
+- **Practical utilities** - firmware restart, icon cache reset, pause or disable Windows Update (until a chosen date), disable Defender, clean RAM, clear File Explorer history, and shutdown timer are available in the same app.
 
 This repository contains the C# source code, WinForms interface, build script, application icon, and documentation needed to build the executable.
 
@@ -85,7 +85,9 @@ The script uses the `csc.exe` compiler included with .NET Framework, so Visual S
 - The app itself does not send data or telemetry.
 - Only run the executable from a source you trust.
 - The application is not digitally signed. Windows SmartScreen may show a warning; choose **More info → Run anyway** only if you trust the file.
-- Save your work before using firmware restart or shutdown actions.
+- **Pausing Windows Update** writes pause keys under `HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings` until your chosen date; it does not remove the need for security updates, and Windows may apply updates after the pause expires.
+- **Disabling Windows Update** stops and disables the `wuauserv`, `WaaSMedicSvc`, and `UsoSvc` services and sets `NoAutoUpdate`. Your PC will no longer download or install security updates until re-enabled. This weakens security.
+- **Disabling Microsoft Defender** turns off real-time, cloud, and behavior protection and disables `WinDefend`. It reduces protection against malware. Windows **Tamper Protection** must be turned off first in Windows Security; success is verified afterward and reported.
 
 ## Project
 
