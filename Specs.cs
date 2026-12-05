@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Management;
 using System.Text;
+using System.Threading;
+using Microsoft.Win32;
 
 namespace Wmt
 {
@@ -63,18 +65,31 @@ namespace Wmt
     {
         public static SpecData Get()
         {
+            return Get(CancellationToken.None);
+        }
+
+        public static SpecData Get(CancellationToken token)
+        {
             SpecData d = new SpecData();
             d.Computer = Environment.MachineName;
             try
             {
                 ManagementObject os = One("SELECT * FROM Win32_OperatingSystem");
+                if (token.IsCancellationRequested) return d;
                 ManagementObject cpu = One("SELECT * FROM Win32_Processor");
+                if (token.IsCancellationRequested) return d;
                 ManagementObject board = One("SELECT * FROM Win32_BaseBoard");
+                if (token.IsCancellationRequested) return d;
                 ManagementObject bios = One("SELECT * FROM Win32_BIOS");
+                if (token.IsCancellationRequested) return d;
                 ManagementObject memArray = One("SELECT * FROM Win32_PhysicalMemoryArray");
+                if (token.IsCancellationRequested) return d;
                 List<ManagementObject> gpus = Many("SELECT * FROM Win32_VideoController");
+                if (token.IsCancellationRequested) return d;
                 List<ManagementObject> rams = Many("SELECT * FROM Win32_PhysicalMemory");
+                if (token.IsCancellationRequested) return d;
                 List<ManagementObject> disks = Many("SELECT * FROM Win32_LogicalDisk WHERE DriveType=3");
+                if (token.IsCancellationRequested) return d;
 
                 d.HasData = os != null || cpu != null || rams.Count > 0;
 
@@ -102,6 +117,7 @@ namespace Wmt
                 long memSpeed = 0;
                 for (int i = 0; i < rams.Count; i++)
                 {
+                    if (token.IsCancellationRequested) return d;
                     ManagementObject m = rams[i];
                     SpecRam r = new SpecRam();
                     r.Index = i + 1;
@@ -138,11 +154,18 @@ namespace Wmt
 
                 foreach (ManagementObject g in gpus)
                 {
+                    if (token.IsCancellationRequested) return d;
                     string name = P(g, "Name");
                     if (name.Length == 0) continue;
                     SpecGpu gpu = new SpecGpu();
                     gpu.Name = name;
-                    gpu.VramGb = Gb(N(g, "AdapterRAM"));
+
+                    // Win32_VideoController.AdapterRAM is a 32-bit value and
+                    // caps out around 4 GB, so read the 64-bit value that the
+                    // display driver stores in the registry first.
+                    long vram = GetVramBytes(name);
+                    if (vram <= 0) vram = N(g, "AdapterRAM");
+                    if (vram > 0) gpu.VramGb = Gb(vram);
                     d.Gpus.Add(gpu);
                 }
 
@@ -151,6 +174,7 @@ namespace Wmt
                 ids.Sort(StringComparer.OrdinalIgnoreCase);
                 foreach (string id in ids)
                 {
+                    if (token.IsCancellationRequested) return d;
                     ManagementObject disk = null;
                     foreach (ManagementObject x in disks)
                     {
@@ -346,6 +370,103 @@ namespace Wmt
             }
             catch { }
             return "";
+        }
+
+        private static long GetVramBytes(string gpuName)
+        {
+            const string classPath = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+            try
+            {
+                // Force the 64-bit view so the 64-bit VRAM value is visible even
+                // if the app happens to run as a 32-bit process.
+                using (RegistryKey baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+                using (RegistryKey classKey = baseKey.OpenSubKey(classPath))
+                {
+                    if (classKey == null) return 0;
+
+                    string wanted = NormalizeGpu(gpuName);
+                    long fallback = 0;
+                    int usable = 0;
+
+                    foreach (string subName in classKey.GetSubKeyNames())
+                    {
+                        if (!IsFourDigits(subName)) continue;
+                        using (RegistryKey sub = classKey.OpenSubKey(subName))
+                        {
+                            if (sub == null) continue;
+                            long bytes = ReadVram(sub);
+                            if (bytes <= 0) continue;
+                            usable++;
+
+                            string candidate = NormalizeGpu(Convert.ToString(sub.GetValue("DriverDesc", "")));
+                            if (candidate.Length > 0 && wanted.Length > 0 &&
+                                (candidate == wanted ||
+                                 candidate.IndexOf(wanted, StringComparison.Ordinal) >= 0 ||
+                                 wanted.IndexOf(candidate, StringComparison.Ordinal) >= 0))
+                            {
+                                return bytes;
+                            }
+                            fallback = bytes;
+                        }
+                    }
+
+                    // If the machine has exactly one adapter with a usable
+                    // registry value, use it even when the names differ.
+                    if (usable == 1) return fallback;
+                }
+            }
+            catch { }
+            return 0;
+        }
+
+        private static long ReadVram(RegistryKey key)
+        {
+            long bytes = ReadRegistryLong(key.GetValue("HardwareInformation.qwMemorySize"));
+            if (bytes <= 0) bytes = ReadRegistryLong(key.GetValue("HardwareInformation.MemorySize"));
+            if (bytes < 0) bytes = 0;
+            return bytes;
+        }
+
+        private static long ReadRegistryLong(object value)
+        {
+            if (value == null) return 0;
+            if (value is long) return (long)value;
+            if (value is int) return (uint)(int)value;
+            if (value is uint) return (uint)value;
+            if (value is ulong)
+            {
+                ulong u = (ulong)value;
+                return u > (ulong)long.MaxValue ? 0 : (long)u;
+            }
+            byte[] bytes = value as byte[];
+            if (bytes != null)
+            {
+                if (bytes.Length == 8) return BitConverter.ToInt64(bytes, 0);
+                if (bytes.Length == 4) return BitConverter.ToUInt32(bytes, 0);
+            }
+            try { return Convert.ToInt64(value, CultureInfo.InvariantCulture); }
+            catch { return 0; }
+        }
+
+        private static bool IsFourDigits(string value)
+        {
+            if (value == null || value.Length != 4) return false;
+            foreach (char c in value)
+            {
+                if (c < '0' || c > '9') return false;
+            }
+            return true;
+        }
+
+        private static string NormalizeGpu(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            StringBuilder sb = new StringBuilder(value.Length);
+            foreach (char c in value)
+            {
+                if (char.IsLetterOrDigit(c)) sb.Append(char.ToLowerInvariant(c));
+            }
+            return sb.ToString();
         }
 
         private static string P(ManagementObject o, string name)

@@ -17,7 +17,9 @@ Windows Multi Tool is designed for users who want a clear, guided way to perform
 - **Bilingual** — switch between Indonesian and English from the sidebar.
 - **Safe by design** — the cleaner moves files to the Recycle Bin instead of deleting them permanently.
 - **Readable reports** — system information is presented in cards, not a wall of text.
-- **Live progress** — repair, cleanup, and system tool actions show progress and status while they run.
+- **Accurate hardware details** — VRAM is read from the 64-bit driver value when available, so larger GPUs are not capped at 4 GB.
+- **Live progress** — repair, cleanup, and system tool actions show the current step, percentage, and status while they run.
+- **Cancel and one-at-a-time** — long-running tasks can be cancelled, and other actions stay locked until the current task ends.
 - **Optional debloat** — launch Chris Titus Tech's WinUtil directly from the sidebar.
 - **Practical utilities** — firmware restart, icon cache reset, and shutdown timer are available in the same app.
 

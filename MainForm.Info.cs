@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -99,12 +100,23 @@ namespace Wmt
                 MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            busy = true;
+
+            SetBusy(true);
+            CancellationTokenSource source = BeginCancel();
+            CancellationToken token = source.Token;
             try
             {
                 SetStatus(Loc.T("info.detecting"));
                 ShowLoading();
-                SpecData data = await Task.Run<SpecData>(delegate { return Specs.Get(); });
+                SpecData data = await Task.Run<SpecData>(delegate { return Specs.Get(token); });
+
+                if (token.IsCancellationRequested)
+                {
+                    SetStatus(Loc.T("common.cancelled"));
+                    ShowCancelled();
+                    return;
+                }
+
                 specData = data;
                 RenderInfo(data);
                 SetStatus(Loc.T("info.loaded"));
@@ -115,8 +127,27 @@ namespace Wmt
             }
             finally
             {
-                busy = false;
+                EndCancel(source);
+                SetBusy(false);
             }
+        }
+
+        private void ShowCancelled()
+        {
+            if (infoGrid == null || infoGrid.IsDisposed) return;
+            infoGrid.SuspendLayout();
+            infoGrid.Controls.Clear();
+            infoGrid.RowStyles.Clear();
+            infoGrid.RowCount = 1;
+            infoGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
+
+            Label text = Theme.Label(Loc.T("common.cancelled"), 10f, false, Theme.Muted);
+            text.Dock = DockStyle.Fill;
+            text.TextAlign = ContentAlignment.MiddleLeft;
+
+            infoGrid.Controls.Add(text, 0, 0);
+            infoGrid.SetColumnSpan(text, 2);
+            infoGrid.ResumeLayout();
         }
 
         private void RenderInfo(SpecData data)

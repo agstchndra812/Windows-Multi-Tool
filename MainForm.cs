@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -22,6 +23,8 @@ namespace Wmt
         private Panel host;
         private FlowLayoutPanel navList;
         private Label statusLabel;
+        private Button cancelButton;
+        private CancellationTokenSource cancelSource;
         private RichTextBox activeLog;
         private readonly ToolTip tips = new ToolTip();
 
@@ -165,11 +168,23 @@ namespace Wmt
             content.RowCount = 2;
             content.BackColor = Theme.Bg;
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
 
             host = new Panel();
             host.Dock = DockStyle.Fill;
             host.BackColor = Theme.Bg;
+
+            Panel statusPanel = new Panel();
+            statusPanel.Dock = DockStyle.Fill;
+            statusPanel.BackColor = Theme.Side;
+
+            cancelButton = Theme.Flat(Loc.T("common.cancel"), Theme.Red);
+            cancelButton.Dock = DockStyle.Right;
+            cancelButton.Width = 110;
+            cancelButton.Height = 30;
+            cancelButton.Visible = false;
+            cancelButton.Enabled = false;
+            cancelButton.Click += delegate { CancelCurrent(); };
 
             statusLabel = Theme.Label(Loc.T("common.ready"), 8.5f, false, Theme.Muted);
             statusLabel.Dock = DockStyle.Fill;
@@ -177,8 +192,11 @@ namespace Wmt
             statusLabel.Padding = new Padding(28, 0, 16, 0);
             statusLabel.BackColor = Theme.Side;
 
+            statusPanel.Controls.Add(statusLabel);
+            statusPanel.Controls.Add(cancelButton);
+
             content.Controls.Add(host, 0, 0);
-            content.Controls.Add(statusLabel, 0, 1);
+            content.Controls.Add(statusPanel, 0, 1);
 
             root.Controls.Add(side, 0, 0);
             root.Controls.Add(content, 1, 0);
@@ -266,6 +284,7 @@ namespace Wmt
             host.Controls.Clear();
             page.Dock = DockStyle.Fill;
             host.Controls.Add(page);
+            if (busy) SetButtonsEnabled(page, false);
             host.ResumeLayout();
         }
 
@@ -305,6 +324,58 @@ namespace Wmt
             if (statusLabel == null || statusLabel.IsDisposed) return;
             if (statusLabel.InvokeRequired) statusLabel.BeginInvoke((MethodInvoker)delegate { statusLabel.Text = text; });
             else statusLabel.Text = text;
+        }
+
+        private void SetBusy(bool value)
+        {
+            busy = value;
+            SetButtonsEnabled(host, !value);
+            SetButtonsEnabled(navList, !value);
+            UpdateCancelButton();
+        }
+
+        private static void SetButtonsEnabled(Control parent, bool enabled)
+        {
+            if (parent == null) return;
+            foreach (Control c in parent.Controls)
+            {
+                Button b = c as Button;
+                if (b != null) b.Enabled = enabled;
+                if (c.HasChildren) SetButtonsEnabled(c, enabled);
+            }
+        }
+
+        private CancellationTokenSource BeginCancel()
+        {
+            cancelSource = new CancellationTokenSource();
+            UpdateCancelButton();
+            return cancelSource;
+        }
+
+        private void EndCancel(CancellationTokenSource source)
+        {
+            if (source == null) return;
+            if (object.ReferenceEquals(cancelSource, source)) cancelSource = null;
+            source.Dispose();
+            UpdateCancelButton();
+        }
+
+        private void CancelCurrent()
+        {
+            CancellationTokenSource source = cancelSource;
+            if (source == null || source.IsCancellationRequested) return;
+            try { source.Cancel(); }
+            catch { }
+            SetStatus(Loc.T("common.cancelling"));
+            UpdateCancelButton();
+        }
+
+        private void UpdateCancelButton()
+        {
+            if (cancelButton == null || cancelButton.IsDisposed) return;
+            bool active = busy && cancelSource != null;
+            cancelButton.Visible = active;
+            cancelButton.Enabled = active && !cancelSource.IsCancellationRequested;
         }
 
         private Panel ProgressPanel(out ProgressBar bar, out Label label)
@@ -405,17 +476,27 @@ namespace Wmt
                 MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            busy = true;
+
+            SetBusy(true);
+            CancellationTokenSource source = BeginCancel();
+            CancellationToken token = source.Token;
             ClearLog();
             try
             {
                 int total = commands.Length > 0 ? commands.Length : 1;
+                bool cancelled = false;
+
                 for (int i = 0; i < commands.Length; i++)
                 {
+                    if (token.IsCancellationRequested) { cancelled = true; break; }
+
                     int stepIndex = i;
                     int basePercent = (100 * stepIndex) / total;
                     int span = 100 / total;
                     int highest = basePercent;
+                    int lastShown = -1;
+                    int lastLogged = -1;
+                    object logGate = new object();
                     string command = commands[stepIndex];
                     string stepText = Loc.F("repair.step", stepIndex + 1, total, command);
 
@@ -425,27 +506,70 @@ namespace Wmt
 
                     int code = await Runner.RunAsync("cmd.exe", "/c " + command + " 2>&1", delegate(string line)
                     {
-                        AppendLog(line);
                         int found;
-                        if (!TryParsePercent(line, out found)) return;
-                        int mapped = basePercent + (span * found) / 100;
-                        int limit = basePercent + span - 1;
-                        if (mapped > limit) mapped = limit;
-                        if (mapped < highest) mapped = highest;
-                        highest = mapped;
-                        SetProgress(repairBar, repairLabel, mapped, stepText);
-                    });
+                        if (TryParsePercent(line, out found))
+                        {
+                            lock (logGate)
+                            {
+                                // SFC and DISM rewrite the same line with backspaces,
+                                // so only move the bar when the percentage changes.
+                                if (found != lastShown)
+                                {
+                                    lastShown = found;
+                                    int mapped = basePercent + (span * found) / 100;
+                                    int limit = basePercent + span - 1;
+                                    if (mapped > limit) mapped = limit;
+                                    if (mapped < highest) mapped = highest;
+                                    highest = mapped;
+
+                                    string progressText = Loc.F("repair.percent", stepText, found);
+                                    SetProgress(repairBar, repairLabel, mapped, progressText);
+                                    SetStatus(Loc.F("repair.runningPercent", title, found));
+                                }
+
+                                if (lastLogged < 0 || (found >= 100 && lastLogged < 100) || found - lastLogged >= 10)
+                                {
+                                    lastLogged = found;
+                                    string text = line.Trim();
+                                    bool complete = text.Length <= 200 &&
+                                        (text.EndsWith(".") || text.EndsWith("]") || text.EndsWith(")"));
+                                    AppendLog("  " + (complete ? text : Loc.F("common.percent", found)));
+                                }
+                            }
+                        }
+                        else
+                        {
+                            AppendLog(line);
+                        }
+                    }, token);
+
+                    if (token.IsCancellationRequested)
+                    {
+                        cancelled = true;
+                        break;
+                    }
 
                     AppendLog("[exit code " + code + "]");
                     AppendLog("");
-                    SetProgress(repairBar, repairLabel, basePercent + span, stepText);
+                    SetProgress(repairBar, repairLabel, basePercent + span, Loc.F("repair.percent", stepText, 100));
                 }
-                SetProgress(repairBar, repairLabel, 100, Loc.T("repair.finished"));
-                SetStatus(Loc.T("repair.finished"));
+
+                if (cancelled)
+                {
+                    AppendLog(Loc.T("common.cancelled"));
+                    SetProgress(repairBar, repairLabel, 0, Loc.T("common.cancelled"));
+                    SetStatus(Loc.T("common.cancelled"));
+                }
+                else
+                {
+                    SetProgress(repairBar, repairLabel, 100, Loc.T("repair.finished"));
+                    SetStatus(Loc.T("repair.finished"));
+                }
             }
             finally
             {
-                busy = false;
+                EndCancel(source);
+                SetBusy(false);
             }
         }
 

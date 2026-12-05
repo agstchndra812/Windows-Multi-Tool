@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -145,15 +146,23 @@ namespace Wmt
                 MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            busy = true;
+            SetBusy(true);
+            CancellationTokenSource source = BeginCancel();
+            CancellationToken token = source.Token;
             try
             {
                 ClearLog();
                 SetCleanProgress(0, Loc.T("common.ready"));
                 long moved = 0;
                 long skipped = 0;
+                int totalFolders = folders.Length > 0 ? folders.Length : 1;
+                bool cancelled = false;
+
                 for (int i = 0; i < folders.Length; i++)
                 {
+                    if (token.IsCancellationRequested) { cancelled = true; break; }
+
+                    int folderIndex = i;
                     string folder = folders[i];
                     SetStatus(Loc.F("cleaner.running", folder));
                     AppendLog("== " + folder + " ==");
@@ -161,28 +170,48 @@ namespace Wmt
                     CleanResult result = await Cleaner.CleanAsync(folder,
                         delegate(long found, long items)
                         {
-                            SetCleanProgress(0, Loc.F("cleaner.filesFound", found, items));
+                            int basePercent = (folderIndex * 100) / totalFolders;
+                            SetCleanProgress(basePercent, Loc.F("cleaner.filesFound", found, items));
                         },
                         delegate(int pct)
                         {
-                            SetCleanProgress(pct, null);
+                            int mapped = (folderIndex * 100 + pct) / totalFolders;
+                            SetCleanProgress(mapped, Loc.F("cleaner.progress", mapped, folder));
                         },
-                        AppendLog);
+                        AppendLog,
+                        token);
 
                     moved += result.Moved;
                     skipped += result.Skipped;
                     AppendLog("  " + Loc.T("cleaner.moved") + " : " + result.Moved);
                     AppendLog("  " + Loc.T("cleaner.skipped") + " : " + result.Skipped);
                     AppendLog("");
+
+                    if (result.Cancelled || token.IsCancellationRequested)
+                    {
+                        cancelled = true;
+                        break;
+                    }
                 }
-                SetCleanProgress(100, Loc.T("cleaner.allDone") + " " + Loc.T("cleaner.moved") + ": " + moved + ", " + Loc.T("cleaner.skipped") + ": " + skipped);
-                AppendLog(Loc.T("cleaner.allDone") + " " + Loc.T("cleaner.moved") + ": " + moved + ", " + Loc.T("cleaner.skipped") + ": " + skipped);
-                if (skipped > 0) AppendLog(Loc.T("cleaner.notice"));
-                SetStatus(Loc.T("cleaner.allDone"));
+
+                if (cancelled)
+                {
+                    AppendLog(Loc.T("common.cancelled"));
+                    SetCleanProgress(0, Loc.T("common.cancelled"));
+                    SetStatus(Loc.T("common.cancelled"));
+                }
+                else
+                {
+                    SetCleanProgress(100, Loc.T("cleaner.allDone") + " " + Loc.T("cleaner.moved") + ": " + moved + ", " + Loc.T("cleaner.skipped") + ": " + skipped);
+                    AppendLog(Loc.T("cleaner.allDone") + " " + Loc.T("cleaner.moved") + ": " + moved + ", " + Loc.T("cleaner.skipped") + ": " + skipped);
+                    if (skipped > 0) AppendLog(Loc.T("cleaner.notice"));
+                    SetStatus(Loc.T("cleaner.allDone"));
+                }
             }
             finally
             {
-                busy = false;
+                EndCancel(source);
+                SetBusy(false);
             }
         }
 

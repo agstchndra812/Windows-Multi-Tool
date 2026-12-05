@@ -163,7 +163,7 @@ namespace Wmt
             }
             if (MessageBox.Show(Loc.T("tools.biosConfirm"), Loc.T("tools.bios"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
 
-            busy = true;
+            SetBusy(true);
             try
             {
                 SetStatus(Loc.T("tools.bios"));
@@ -183,7 +183,7 @@ namespace Wmt
             }
             finally
             {
-                busy = false;
+                SetBusy(false);
             }
         }
 
@@ -196,7 +196,9 @@ namespace Wmt
             }
             if (MessageBox.Show(Loc.T("tools.iconConfirm"), Loc.T("tools.icon"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
-            busy = true;
+            SetBusy(true);
+            CancellationTokenSource source = BeginCancel();
+            CancellationToken token = source.Token;
             try
             {
                 SetStatus(Loc.T("tools.icon"));
@@ -205,20 +207,30 @@ namespace Wmt
                 {
                     ResetIconCache(delegate(int pct)
                     {
-                        SetProgress(toolsBar, toolsLabel, pct, Loc.T("tools.iconStep"));
-                    });
+                        SetProgress(toolsBar, toolsLabel, pct, Loc.F("tools.iconStepPercent", pct));
+                    }, token);
                 });
-                SetProgress(toolsBar, toolsLabel, 100, Loc.T("tools.iconDone"));
-                SetStatus(Loc.T("tools.iconDone"));
-                MessageBox.Show(Loc.T("tools.iconDone"), Loc.T("tools.icon"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                if (token.IsCancellationRequested)
+                {
+                    SetProgress(toolsBar, toolsLabel, 0, Loc.T("common.cancelled"));
+                    SetStatus(Loc.T("common.cancelled"));
+                }
+                else
+                {
+                    SetProgress(toolsBar, toolsLabel, 100, Loc.T("tools.iconDone"));
+                    SetStatus(Loc.T("tools.iconDone"));
+                    MessageBox.Show(Loc.T("tools.iconDone"), Loc.T("tools.icon"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
             }
             finally
             {
-                busy = false;
+                EndCancel(source);
+                SetBusy(false);
             }
         }
 
-        private static void ResetIconCache(Action<int> progress)
+        private static void ResetIconCache(Action<int> progress, CancellationToken token)
         {
             Report(progress, 5);
             foreach (Process p in Process.GetProcessesByName("explorer"))
@@ -230,7 +242,7 @@ namespace Wmt
 
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string dir = Path.Combine(local, "Microsoft", "Windows", "Explorer");
-            for (int attempt = 0; attempt < 4; attempt++)
+            for (int attempt = 0; attempt < 4 && !token.IsCancellationRequested; attempt++)
             {
                 TryDelete(Path.Combine(local, "IconCache.db"));
                 TryDeletePattern(dir, "iconcache*.db");
@@ -239,7 +251,7 @@ namespace Wmt
                 Report(progress, 30 + (attempt + 1) * 12);
             }
 
-            Report(progress, 90);
+            Report(progress, token.IsCancellationRequested ? 100 : 90);
             if (Process.GetProcessesByName("explorer").Length == 0)
             {
                 try { Process.Start("explorer.exe"); } catch { }
@@ -280,7 +292,7 @@ namespace Wmt
                 return;
             }
 
-            busy = true;
+            SetBusy(true);
             try
             {
                 SetStatus(Loc.T("tools.scheduling"));
@@ -301,7 +313,7 @@ namespace Wmt
             }
             finally
             {
-                busy = false;
+                SetBusy(false);
             }
         }
 
@@ -312,7 +324,7 @@ namespace Wmt
                 MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            busy = true;
+            SetBusy(true);
             try
             {
                 SetStatus(Loc.T("tools.cancelling"));
@@ -333,7 +345,7 @@ namespace Wmt
             }
             finally
             {
-                busy = false;
+                SetBusy(false);
             }
         }
     }

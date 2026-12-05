@@ -72,16 +72,22 @@ namespace Wmt
         public long Total;
         public long Items;
         public bool Exists;
+        public bool Cancelled;
     }
 
     internal static class Cleaner
     {
         public static Task<CleanResult> CleanAsync(string folder, Action<long, long> scanned, Action<int> progress, Action<string> log)
         {
+            return CleanAsync(folder, scanned, progress, log, CancellationToken.None);
+        }
+
+        public static Task<CleanResult> CleanAsync(string folder, Action<long, long> scanned, Action<int> progress, Action<string> log, CancellationToken token)
+        {
             TaskCompletionSource<CleanResult> tcs = new TaskCompletionSource<CleanResult>();
             Thread thread = new Thread(delegate()
             {
-                try { tcs.SetResult(Clean(folder, scanned, progress, log)); }
+                try { tcs.SetResult(Clean(folder, scanned, progress, log, token)); }
                 catch (Exception ex) { tcs.SetException(ex); }
             });
             thread.SetApartmentState(ApartmentState.STA);
@@ -90,7 +96,7 @@ namespace Wmt
             return tcs.Task;
         }
 
-        private static CleanResult Clean(string folder, Action<long, long> scanned, Action<int> progress, Action<string> log)
+        private static CleanResult Clean(string folder, Action<long, long> scanned, Action<int> progress, Action<string> log, CancellationToken token)
         {
             CleanResult result = new CleanResult();
             if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
@@ -108,6 +114,12 @@ namespace Wmt
             {
                 foreach (string path in Directory.GetFileSystemEntries(folder))
                 {
+                    if (token.IsCancellationRequested)
+                    {
+                        result.Cancelled = true;
+                        return result;
+                    }
+
                     long count = 1;
                     try
                     {
@@ -137,6 +149,12 @@ namespace Wmt
             int done = 0;
             for (int i = 0; i < items.Count; i++)
             {
+                if (token.IsCancellationRequested)
+                {
+                    result.Cancelled = true;
+                    break;
+                }
+
                 string path = items[i];
                 if (RecycleBin.Send(path))
                 {
@@ -146,9 +164,15 @@ namespace Wmt
                 {
                     foreach (string file in SafeFiles(path))
                     {
+                        if (token.IsCancellationRequested)
+                        {
+                            result.Cancelled = true;
+                            break;
+                        }
                         if (RecycleBin.Send(file)) result.Moved++;
                         else result.Skipped++;
                     }
+                    if (result.Cancelled) break;
                     RecycleBin.Send(path);
                 }
                 else

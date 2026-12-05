@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.2", "Versi 1.2");
+            A("app.version", "Version 1.2.1", "Versi 1.2.1");
             A("app.repo", "Source on GitHub", "Sumber di GitHub");
             A("app.admin", "Administrator", "Administrator");
 
@@ -60,6 +60,9 @@ namespace Wmt
             A("common.confirm", "Confirmation", "Konfirmasi");
             A("common.ok", "OK", "OK");
             A("common.cancel", "Cancel", "Batal");
+            A("common.cancelling", "Cancelling...", "Membatalkan...");
+            A("common.cancelled", "Cancelled.", "Dibatalkan.");
+            A("common.percent", "{0}%", "{0}%");
             A("common.yes", "Yes", "Ya");
             A("common.no", "No", "Tidak");
 
@@ -95,7 +98,9 @@ namespace Wmt
             A("repair.sfc", "SFC Scannow", "SFC Scannow");
             A("repair.sfcDesc", "Scan and repair protected system files.", "Pindai dan perbaiki file sistem yang dilindungi.");
             A("repair.running", "Running: {0}", "Menjalankan: {0}");
+            A("repair.runningPercent", "Running: {0} ({1}%)", "Menjalankan: {0} ({1}%)");
             A("repair.step", "Step {0} of {1}: {2}", "Langkah {0} dari {1}: {2}");
+            A("repair.percent", "{0} - {1}%", "{0} - {1}%");
             A("repair.finished", "All steps finished. Review the output above.", "Semua langkah selesai. Periksa keluaran di atas.");
             A("repair.confirmAuto", "Run the full automatic repair now?", "Jalankan perbaikan otomatis lengkap sekarang?");
 
@@ -119,6 +124,7 @@ namespace Wmt
             A("cleaner.step", "Step {0} of {1}: {2}", "Langkah {0} dari {1}: {2}");
             A("cleaner.folder", "Folder", "Folder");
             A("cleaner.filesFound", "{0} files found in {1} items.", "{0} file ditemukan dalam {1} item.");
+            A("cleaner.progress", "{0}% - {1}", "{0}% - {1}");
 
             A("info.title", "SYSTEM INFORMATION", "INFORMASI SISTEM");
             A("info.sub", "Hardware and operating system overview.", "Ringkasan hardware dan sistem operasi.");
@@ -205,6 +211,7 @@ namespace Wmt
             A("tools.biosOk", "Restart command sent. The PC will reboot into firmware settings.", "Perintah restart dikirim. PC akan reboot ke pengaturan firmware.");
             A("tools.zeroHint", "Set 0 and press Schedule to cancel.", "Isi 0 lalu tekan Jadwalkan untuk membatalkan.");
             A("tools.iconStep", "Resetting icon cache...", "Mereset cache ikon...");
+            A("tools.iconStepPercent", "Resetting icon cache... {0}%", "Mereset cache ikon... {0}%");
             A("tools.scheduling", "Scheduling shutdown...", "Menjadwalkan shutdown...");
             A("tools.cancelling", "Cancelling shutdown timer...", "Membatalkan timer shutdown...");
         }
