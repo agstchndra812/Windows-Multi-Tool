@@ -311,15 +311,22 @@ namespace Wmt
                 statusDot.DotColor = busy ? Theme.Yellow : Theme.Green;
         }
 
+        private List<ScrollState> savedScroll = new List<ScrollState>();
+
         private void SetBusy(bool value)
         {
             busy = value;
 
-            // Disabling the focused button makes WinForms move focus, which on an
-            // AutoScroll panel scrolls back to the top. Preserve scroll positions
-            // and clear focus first so no automatic scrolling happens.
-            List<ScrollState> scrollState = new List<ScrollState>();
-            CaptureScroll(host, scrollState);
+            // Disabling the focused button makes WinForms move focus, and a
+            // closing MessageBox restores focus to a (now disabled) button; on an
+            // AutoScroll panel that scrolls back to the top. Capture scroll once
+            // when work starts and always restore to that captured position.
+            if (value)
+            {
+                savedScroll = new List<ScrollState>();
+                CaptureScroll(host, savedScroll);
+            }
+
             ActiveControl = null;
 
             SetButtonsEnabled(host, !value);
@@ -329,7 +336,7 @@ namespace Wmt
                 statusDot.DotColor = value ? Theme.Yellow : Theme.Green;
             UpdateCancelButton();
 
-            RestoreScroll(scrollState);
+            RestoreScroll(savedScroll);
         }
 
         private struct ScrollState
