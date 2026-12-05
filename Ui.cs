@@ -105,6 +105,12 @@ namespace Wmt
             bar.Sync();
         }
 
+        public static void AttachScroll(ScrollableControl view)
+        {
+            if (view == null || view.Parent == null) return;
+            AttachScroll(view.Parent, view);
+        }
+
         public static string OsName()
         {
             try
@@ -135,12 +141,13 @@ namespace Wmt
         public ModernScrollBar(ScrollableControl view)
         {
             this.view = view;
-            Width = SystemInformation.VerticalScrollBarWidth + 1;
+            Width = 10;
             Color bg = view.BackColor;
             if (bg.A < 255) bg = Theme.Bg;
             BackColor = bg;
             Cursor = Cursors.Default;
             TabStop = false;
+            Tag = view;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
                      ControlStyles.SupportsTransparentBackColor, true);
@@ -238,7 +245,7 @@ namespace Wmt
             int maxVal = Math.Max(1, MaxValue());
             int val = Math.Min(maxVal, Math.Max(0, -view.AutoScrollPosition.Y));
             int top = 4 + (int)((long)travel * val / maxVal);
-            int w = dragging ? 8 : (hover ? 7 : 6);
+            int w = dragging ? 9 : (hover ? 8 : 7);
             return new Rectangle((Width - w) / 2, top, w, thumbH);
         }
 
@@ -267,7 +274,7 @@ namespace Wmt
             }
 
             Rectangle thumb = Thumb();
-            Color color = Theme.Blend(Theme.Line, Theme.Text, dragging ? 0.55 : (hover ? 0.38 : 0.24));
+            Color color = Theme.Blend(Theme.Line, Theme.Text, dragging ? 0.75 : (hover ? 0.55 : 0.34));
             using (GraphicsPath path = Theme.Round(thumb, 4))
             {
                 using (SolidBrush brush = new SolidBrush(color))
@@ -642,7 +649,7 @@ namespace Wmt
             }
 
             repoRect = new Rectangle(14, 114, Width - 28, 30);
-            string repoText = Loc.T("app.repo");
+            string repoText = Loc.T("app.repo") + "  \u2197";
             int repoTextWidth;
             using (Font link = Theme.Font(8.5f, true))
             {
@@ -650,24 +657,11 @@ namespace Wmt
                 TextRenderer.DrawText(g, repoText, link, repoRect, color,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                 repoTextWidth = TextRenderer.MeasureText(g, repoText, link).Width;
-
-                int ax = repoRect.Left + repoTextWidth + 8;
-                int ay = repoRect.Top + repoRect.Height / 2;
-                Point tail = new Point(ax, ay + 4);
-                Point head = new Point(ax + 8, ay - 4);
-                using (Pen pen = new Pen(color, 1.6f))
-                {
-                    pen.StartCap = LineCap.Round;
-                    pen.EndCap = LineCap.Round;
-                    g.DrawLine(pen, tail, head);
-                    g.DrawLine(pen, head, new Point(head.X - 4, head.Y));
-                    g.DrawLine(pen, head, new Point(head.X, head.Y + 4));
-                }
             }
             if (repoHover)
             {
                 using (Pen pen = new Pen(Theme.WithAlpha(Color.White, 90)))
-                    g.DrawLine(pen, repoRect.Left, repoRect.Bottom - 6, repoRect.Left + repoTextWidth + 13, repoRect.Bottom - 6);
+                    g.DrawLine(pen, repoRect.Left, repoRect.Bottom - 6, repoRect.Left + Math.Min(repoRect.Width, repoTextWidth), repoRect.Bottom - 6);
             }
         }
     }
