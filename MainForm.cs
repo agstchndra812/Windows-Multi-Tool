@@ -83,9 +83,9 @@ namespace Wmt
             navList.Dock = DockStyle.Fill;
             navList.FlowDirection = FlowDirection.TopDown;
             navList.WrapContents = false;
-            navList.AutoScroll = false;
+            navList.AutoScroll = true;
             navList.BackColor = Theme.Side;
-            navList.Padding = new Padding(0, 12, 0, 0);
+            navList.Padding = new Padding(0, 8, 0, 0);
 
             Panel footer = new Panel();
             footer.Dock = DockStyle.Fill;
@@ -202,7 +202,7 @@ namespace Wmt
         private void AddNav(string text, string glyph, int view)
         {
             NavItem item = new NavItem(text, glyph, currentView == view);
-            item.Width = 204;
+            item.Width = 200;
             item.Click += delegate { ShowView(view); };
             navList.Controls.Add(item);
         }
@@ -331,6 +331,7 @@ namespace Wmt
             {
                 savedScroll = new List<ScrollState>();
                 CaptureScroll(host, savedScroll);
+                CaptureScroll(navList, savedScroll);
             }
 
             ActiveControl = null;

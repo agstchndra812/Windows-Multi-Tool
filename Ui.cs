@@ -465,7 +465,7 @@ namespace Wmt
             Text = text;
             Glyph = glyph;
             Active = active;
-            Width = 204;
+            Width = 200;
             Height = 40;
             Margin = new Padding(0, 2, 0, 0);
             Cursor = Cursors.Hand;
