@@ -27,7 +27,7 @@ This repository contains the C# source code, WinForms interface, build script, a
 
 ## Interface
 
-The app uses a dark, card-based interface with a sidebar for switching between modules and a status bar for progress and feedback. A language button switches the entire interface between Indonesian and English.
+The app opens on a gradient dashboard with quick-access cards for every module. Navigation uses a compact icon sidebar, content sits on rounded cards, and the status bar shows live progress and feedback. A language button switches the entire interface between Indonesian and English.
 
 ## Screenshots
 

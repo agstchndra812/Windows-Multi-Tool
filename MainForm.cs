@@ -23,6 +23,7 @@ namespace Wmt
         private Panel host;
         private FlowLayoutPanel navList;
         private Label statusLabel;
+        private StatusDot statusDot;
         private Button cancelButton;
         private CancellationTokenSource cancelSource;
         private RichTextBox activeLog;
@@ -54,81 +55,41 @@ namespace Wmt
             root.ColumnCount = 2;
             root.RowCount = 1;
             root.BackColor = Theme.Bg;
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 224));
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
             Panel side = new Panel();
             side.Dock = DockStyle.Fill;
             side.BackColor = Theme.Side;
-            side.Padding = new Padding(16, 18, 16, 16);
+            side.Padding = new Padding(15, 16, 15, 14);
 
             TableLayoutPanel sideLayout = new TableLayoutPanel();
             sideLayout.Dock = DockStyle.Fill;
             sideLayout.ColumnCount = 1;
             sideLayout.RowCount = 3;
             sideLayout.BackColor = Theme.Side;
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 142));
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 174));
             sideLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
 
-            Panel brand = new Panel();
+            BrandCard brand = new BrandCard(delegate { OpenProjectRepo(); });
             brand.Dock = DockStyle.Fill;
-            brand.BackColor = Theme.Side;
-
-            Label logo = Theme.Label("WINDOWS", 17f, true, Theme.Text);
-            logo.Dock = DockStyle.Top;
-            logo.Height = 30;
-            logo.TextAlign = ContentAlignment.MiddleLeft;
-
-            Label logo2 = Theme.Label("MULTI TOOL", 17f, true, Theme.Accent);
-            logo2.Dock = DockStyle.Top;
-            logo2.Height = 30;
-            logo2.TextAlign = ContentAlignment.MiddleLeft;
-
-            Label by = Theme.Label(Loc.T("app.by"), 8.5f, false, Theme.Muted);
-            by.Dock = DockStyle.Top;
-            by.Height = 22;
-            by.TextAlign = ContentAlignment.MiddleLeft;
-
-            Label ver = Theme.Label(Loc.T("app.version"), 8.5f, false, Theme.Muted);
-            ver.Dock = DockStyle.Top;
-            ver.Height = 20;
-            ver.TextAlign = ContentAlignment.MiddleLeft;
-
-            LinkLabel repo = new LinkLabel();
-            repo.Text = Loc.T("app.repo");
-            repo.Dock = DockStyle.Top;
-            repo.Height = 22;
-            repo.TextAlign = ContentAlignment.MiddleLeft;
-            repo.BackColor = Theme.Side;
-            repo.Font = Theme.Font(8.5f, false);
-            repo.LinkColor = Theme.Accent;
-            repo.ActiveLinkColor = Theme.Text;
-            repo.VisitedLinkColor = Theme.Accent;
-            repo.LinkBehavior = LinkBehavior.HoverUnderline;
-            repo.Cursor = Cursors.Hand;
-            repo.Click += delegate { OpenProjectRepo(); };
-            tips.SetToolTip(repo, "https://github.com/agstchndra812/Windows-Multi-Tool");
-
-            brand.Controls.Add(repo);
-            brand.Controls.Add(ver);
-            brand.Controls.Add(by);
-            brand.Controls.Add(logo2);
-            brand.Controls.Add(logo);
+            tips.SetToolTip(brand, "https://github.com/agstchndra812/Windows-Multi-Tool");
 
             navList = new FlowLayoutPanel();
             navList.Dock = DockStyle.Fill;
             navList.FlowDirection = FlowDirection.TopDown;
             navList.WrapContents = false;
-            navList.AutoScroll = true;
+            navList.AutoScroll = false;
             navList.BackColor = Theme.Side;
-            navList.Padding = new Padding(0, 8, 0, 0);
+            navList.Padding = new Padding(0, 12, 0, 0);
 
             Panel footer = new Panel();
             footer.Dock = DockStyle.Fill;
             footer.BackColor = Theme.Side;
+            footer.Padding = new Padding(0, 2, 0, 0);
 
-            Button lang = Theme.Flat(Loc.T("nav.lang"), Theme.Accent);
+            Button lang = Theme.Flat(Loc.T("nav.lang"), Theme.Accent2);
             lang.Dock = DockStyle.Top;
             lang.Height = 36;
             lang.Click += delegate
@@ -168,7 +129,7 @@ namespace Wmt
             content.RowCount = 2;
             content.BackColor = Theme.Bg;
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
 
             host = new Panel();
             host.Dock = DockStyle.Fill;
@@ -177,23 +138,37 @@ namespace Wmt
             Panel statusPanel = new Panel();
             statusPanel.Dock = DockStyle.Fill;
             statusPanel.BackColor = Theme.Side;
-
-            cancelButton = Theme.Flat(Loc.T("common.cancel"), Theme.Red);
-            cancelButton.Dock = DockStyle.Right;
-            cancelButton.Width = 110;
-            cancelButton.Height = 30;
-            cancelButton.Visible = false;
-            cancelButton.Enabled = false;
-            cancelButton.Click += delegate { CancelCurrent(); };
+            statusPanel.Padding = new Padding(0, 7, 8, 7);
 
             statusLabel = Theme.Label(Loc.T("common.ready"), 8.5f, false, Theme.Muted);
             statusLabel.Dock = DockStyle.Fill;
             statusLabel.TextAlign = ContentAlignment.MiddleLeft;
-            statusLabel.Padding = new Padding(28, 0, 16, 0);
+            statusLabel.Padding = new Padding(8, 0, 12, 0);
             statusLabel.BackColor = Theme.Side;
+
+            cancelButton = Theme.Flat(Loc.T("common.cancel"), Theme.Red);
+            cancelButton.Dock = DockStyle.Right;
+            cancelButton.Width = 112;
+            cancelButton.Height = 32;
+            cancelButton.Font = Theme.Font(8.5f, true);
+            cancelButton.Visible = false;
+            cancelButton.Enabled = false;
+            cancelButton.Click += delegate { CancelCurrent(); };
+
+            statusDot = new StatusDot();
+            statusDot.Dock = DockStyle.Left;
+            statusDot.Width = 30;
+            statusDot.Height = 30;
+
+            Panel topLine = new Panel();
+            topLine.Dock = DockStyle.Top;
+            topLine.Height = 1;
+            topLine.BackColor = Theme.Line;
 
             statusPanel.Controls.Add(statusLabel);
             statusPanel.Controls.Add(cancelButton);
+            statusPanel.Controls.Add(statusDot);
+            statusPanel.Controls.Add(topLine);
 
             content.Controls.Add(host, 0, 0);
             content.Controls.Add(statusPanel, 0, 1);
@@ -210,41 +185,21 @@ namespace Wmt
         {
             if (navList == null) return;
             navList.Controls.Clear();
-            AddNav(Loc.T("nav.dashboard"), ViewDash);
-            AddNav(Loc.T("nav.activate"), ViewActivate);
-            AddNav(Loc.T("nav.ctt"), ViewCtt);
-            AddNav(Loc.T("nav.repair"), ViewRepair);
-            AddNav(Loc.T("nav.cleaner"), ViewCleaner);
-            AddNav(Loc.T("nav.info"), ViewInfo);
-            AddNav(Loc.T("nav.tools"), ViewTools);
+            AddNav(Loc.T("nav.dashboard"), Theme.IconDashboard, ViewDash);
+            AddNav(Loc.T("nav.activate"), Theme.IconActivate, ViewActivate);
+            AddNav(Loc.T("nav.ctt"), Theme.IconCtt, ViewCtt);
+            AddNav(Loc.T("nav.repair"), Theme.IconRepair, ViewRepair);
+            AddNav(Loc.T("nav.cleaner"), Theme.IconCleaner, ViewCleaner);
+            AddNav(Loc.T("nav.info"), Theme.IconInfo, ViewInfo);
+            AddNav(Loc.T("nav.tools"), Theme.IconTools, ViewTools);
         }
 
-        private void AddNav(string text, int view)
+        private void AddNav(string text, string glyph, int view)
         {
-            bool active = currentView == view;
-            Button b = new Button();
-            b.Text = "  " + text;
-            b.Width = 186;
-            b.Height = 42;
-            b.Margin = new Padding(0, 2, 0, 2);
-            b.TextAlign = ContentAlignment.MiddleLeft;
-            b.FlatStyle = FlatStyle.Flat;
-            b.FlatAppearance.BorderSize = 0;
-            b.BackColor = active ? Theme.PanelHover : Theme.Side;
-            b.ForeColor = active ? Theme.Accent : Theme.Text;
-            b.Font = Theme.Font(9.75f, active);
-            b.Cursor = Cursors.Hand;
-            b.UseVisualStyleBackColor = false;
-            b.Click += delegate { ShowView(view); };
-            b.MouseEnter += delegate
-            {
-                if (currentView != view) b.BackColor = Theme.Panel;
-            };
-            b.MouseLeave += delegate
-            {
-                if (currentView != view) b.BackColor = Theme.Side;
-            };
-            navList.Controls.Add(b);
+            NavItem item = new NavItem(text, glyph, currentView == view);
+            item.Width = 204;
+            item.Click += delegate { ShowView(view); };
+            navList.Controls.Add(item);
         }
 
         internal void ShowViewForTest(int view)
@@ -295,25 +250,43 @@ namespace Wmt
             page.ColumnCount = 1;
             page.RowCount = 3;
             page.BackColor = Theme.Bg;
-            page.Padding = new Padding(28, 22, 28, 18);
-            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+            page.Padding = new Padding(30, 22, 30, 18);
+            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
             page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            Label t = Theme.Label(title, 18f, true, Theme.Text);
+            TableLayoutPanel header = new TableLayoutPanel();
+            header.Dock = DockStyle.Fill;
+            header.ColumnCount = 2;
+            header.RowCount = 1;
+            header.BackColor = Theme.Bg;
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 12));
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            Panel accent = new Panel();
+            accent.Dock = DockStyle.Fill;
+            accent.BackColor = Theme.Accent;
+            accent.Margin = new Padding(0, 11, 8, 11);
+
+            Label t = Theme.Label(title, 20f, true, Theme.Text);
             t.Dock = DockStyle.Fill;
             t.TextAlign = ContentAlignment.MiddleLeft;
 
-            Label s = Theme.Label(subtitle, 9f, false, Theme.Muted);
+            header.Controls.Add(accent, 0, 0);
+            header.Controls.Add(t, 1, 0);
+
+            Label s = Theme.Label(subtitle, 9.5f, false, Theme.Muted);
             s.Dock = DockStyle.Fill;
             s.TextAlign = ContentAlignment.TopLeft;
+            s.Padding = new Padding(12, 0, 0, 0);
 
             body = new Panel();
             body.Dock = DockStyle.Fill;
             body.BackColor = Theme.Bg;
             body.Padding = new Padding(0, 14, 0, 0);
 
-            page.Controls.Add(t, 0, 0);
+            page.Controls.Add(header, 0, 0);
             page.Controls.Add(s, 0, 1);
             page.Controls.Add(body, 0, 2);
             return page;
@@ -322,8 +295,19 @@ namespace Wmt
         private void SetStatus(string text)
         {
             if (statusLabel == null || statusLabel.IsDisposed) return;
-            if (statusLabel.InvokeRequired) statusLabel.BeginInvoke((MethodInvoker)delegate { statusLabel.Text = text; });
-            else statusLabel.Text = text;
+            if (statusLabel.InvokeRequired)
+            {
+                statusLabel.BeginInvoke((MethodInvoker)delegate { ApplyStatus(text); });
+                return;
+            }
+            ApplyStatus(text);
+        }
+
+        private void ApplyStatus(string text)
+        {
+            if (statusLabel != null && !statusLabel.IsDisposed) statusLabel.Text = text;
+            if (statusDot != null && !statusDot.IsDisposed)
+                statusDot.DotColor = busy ? Theme.Yellow : Theme.Green;
         }
 
         private void SetBusy(bool value)
@@ -331,6 +315,8 @@ namespace Wmt
             busy = value;
             SetButtonsEnabled(host, !value);
             SetButtonsEnabled(navList, !value);
+            if (statusDot != null && !statusDot.IsDisposed)
+                statusDot.DotColor = value ? Theme.Yellow : Theme.Green;
             UpdateCancelButton();
         }
 
@@ -341,6 +327,10 @@ namespace Wmt
             {
                 Button b = c as Button;
                 if (b != null) b.Enabled = enabled;
+                NavItem nav = c as NavItem;
+                if (nav != null) nav.Enabled = enabled;
+                Card card = c as Card;
+                if (card != null) card.Enabled = enabled;
                 if (c.HasChildren) SetButtonsEnabled(c, enabled);
             }
         }
@@ -367,6 +357,7 @@ namespace Wmt
             try { source.Cancel(); }
             catch { }
             SetStatus(Loc.T("common.cancelling"));
+            if (statusDot != null && !statusDot.IsDisposed) statusDot.DotColor = Theme.Red;
             UpdateCancelButton();
         }
 
@@ -378,15 +369,18 @@ namespace Wmt
             cancelButton.Enabled = active && !cancelSource.IsCancellationRequested;
         }
 
-        private Panel ProgressPanel(out ProgressBar bar, out Label label)
+        private Panel ProgressPanel(out SlimBar bar, out Label label)
         {
-            Panel panel = new Panel();
+            Surface panel = new Surface();
             panel.Dock = DockStyle.Fill;
-            panel.BackColor = Theme.Bg;
+            panel.FillColor = Theme.Panel;
+            panel.BackColor = Theme.Panel;
+            panel.Radius = 12;
+            panel.Padding = new Padding(16, 13, 16, 11);
 
-            bar = new ProgressBar();
+            bar = new SlimBar();
             bar.Dock = DockStyle.Top;
-            bar.Height = 14;
+            bar.Height = 8;
             bar.Minimum = 0;
             bar.Maximum = 100;
             bar.Style = ProgressBarStyle.Continuous;
@@ -394,13 +388,14 @@ namespace Wmt
             label = Theme.Label(Loc.T("common.ready"), 9f, false, Theme.Muted);
             label.Dock = DockStyle.Fill;
             label.TextAlign = ContentAlignment.BottomLeft;
+            label.BackColor = Theme.Panel;
 
             panel.Controls.Add(label);
             panel.Controls.Add(bar);
             return panel;
         }
 
-        private void SetProgress(ProgressBar bar, Label label, int value, string text)
+        private void SetProgress(SlimBar bar, Label label, int value, string text)
         {
             if (bar == null || bar.IsDisposed) return;
             if (bar.InvokeRequired)
@@ -415,7 +410,7 @@ namespace Wmt
             if (text != null && label != null && !label.IsDisposed) label.Text = text;
         }
 
-        private void SetProgressMarquee(ProgressBar bar, Label label, string text)
+        private void SetProgressMarquee(SlimBar bar, Label label, string text)
         {
             if (bar == null || bar.IsDisposed) return;
             if (bar.InvokeRequired)

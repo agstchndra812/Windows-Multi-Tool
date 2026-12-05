@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.2.2", "Versi 1.2.2");
+            A("app.version", "Version 1.3", "Versi 1.3");
             A("app.repo", "Source on GitHub", "Sumber di GitHub");
             A("app.admin", "Administrator", "Administrator");
 
@@ -33,9 +33,15 @@ namespace Wmt
             A("nav.lang", "Bahasa Indonesia", "English");
             A("nav.exit", "Exit", "Keluar");
 
-            A("dash.title", "Windows Multi Tool", "Windows Multi Tool");
-            A("dash.sub", "A friendly GUI for everyday Windows maintenance.", "GUI ramah untuk perawatan Windows sehari-hari.");
+            A("dash.title", "Dashboard", "Dasbor");
+            A("dash.sub", "Repair, clean, inspect, and tune your PC from one place.", "Perbaiki, bersihkan, periksa, dan atur PC Anda dari satu tempat.");
             A("dash.pick", "Choose a tool to get started.", "Pilih alat untuk memulai.");
+            A("dash.hero.title", "Windows, tuned up.", "Windows, siap dipakai.");
+            A("dash.hero.sub", "A modern control center for everyday maintenance.", "Pusat kendali modern untuk perawatan harian.");
+            A("dash.chip.repair", "System repair", "Perbaikan sistem");
+            A("dash.chip.clean", "Safe cleanup", "Pembersihan aman");
+            A("dash.chip.live", "Live progress", "Progres langsung");
+            A("dash.chip.cancel", "Cancel anytime", "Bisa dibatalkan");
 
             A("card.activate.title", "Activate Windows", "Aktivasi Windows");
             A("card.activate.desc", "Open the official Microsoft Activation Scripts documentation.", "Buka dokumentasi resmi Microsoft Activation Scripts.");
@@ -66,7 +72,7 @@ namespace Wmt
             A("common.yes", "Yes", "Ya");
             A("common.no", "No", "Tidak");
 
-            A("activate.title", "ACTIVATE WINDOWS", "AKTIVASI WINDOWS");
+            A("activate.title", "Activate Windows", "Aktivasi Windows");
             A("activate.sub", "Official documentation only. Nothing is downloaded or changed.", "Hanya dokumentasi resmi. Tidak ada yang diunduh atau diubah.");
             A("activate.body", "This opens the public documentation from massgravel / Microsoft-Activation-Scripts. This app does not perform activation.", "Ini membuka dokumentasi publik dari massgravel / Microsoft-Activation-Scripts. Aplikasi ini tidak melakukan aktivasi.");
             A("activate.note", "Official Windows activation requires a valid license/key from Microsoft. This menu does not bypass or change licensing.", "Aktivasi Windows resmi membutuhkan lisensi/kunci yang sah dari Microsoft. Menu ini tidak melewati atau mengubah lisensi.");
@@ -75,7 +81,7 @@ namespace Wmt
             A("activate.done", "Browser opened.", "Browser dibuka.");
             A("activate.source", "Source", "Sumber");
 
-            A("ctt.title", "CTT TOOLS (DEBLOAT)", "ALAT CTT (DEBLOAT)");
+            A("ctt.title", "CTT Tools", "Alat CTT");
             A("ctt.sub", "Launch Chris Titus Tech's WinUtil to debloat Windows, apply tweaks, and install apps.", "Jalankan WinUtil dari Chris Titus Tech untuk debloat Windows, menerapkan tweak, dan memasang aplikasi.");
             A("ctt.body", "WinUtil is an open-source Windows utility by Chris Titus Tech. It can remove built-in apps, adjust services and privacy settings, and install common software. This app only launches the official script; all changes are made by WinUtil.", "WinUtil adalah utilitas Windows open-source dari Chris Titus Tech. WinUtil dapat menghapus aplikasi bawaan, mengatur service dan privasi, serta memasang software umum. Aplikasi ini hanya menjalankan skrip resminya; semua perubahan dilakukan oleh WinUtil.");
             A("ctt.note", "WinUtil is downloaded from christitustech/winutil and runs in a separate PowerShell window. Review every option before applying changes. Use at your own risk.", "WinUtil diunduh dari christitustech/winutil dan berjalan di jendela PowerShell terpisah. Periksa setiap opsi sebelum menerapkan perubahan. Gunakan dengan risiko Anda sendiri.");
@@ -85,7 +91,7 @@ namespace Wmt
             A("ctt.launched", "WinUtil is starting in PowerShell...", "WinUtil sedang dijalankan di PowerShell...");
             A("ctt.fail", "Failed to launch WinUtil.", "Gagal menjalankan WinUtil.");
 
-            A("repair.title", "WINDOWS REPAIR", "PERBAIKAN WINDOWS");
+            A("repair.title", "Windows Repair", "Perbaikan Windows");
             A("repair.sub", "Repair Windows system components and files. This may take a while.", "Perbaiki komponen dan file sistem Windows. Proses ini bisa memakan waktu.");
             A("repair.auto", "Automatic Repair", "Perbaikan Otomatis");
             A("repair.autoDesc", "Run CheckHealth, ScanHealth, RestoreHealth and SFC in sequence.", "Jalankan CheckHealth, ScanHealth, RestoreHealth dan SFC secara berurutan.");
@@ -104,7 +110,7 @@ namespace Wmt
             A("repair.finished", "All steps finished. Review the output above.", "Semua langkah selesai. Periksa keluaran di atas.");
             A("repair.confirmAuto", "Run the full automatic repair now?", "Jalankan perbaikan otomatis lengkap sekarang?");
 
-            A("cleaner.title", "WINDOWS CLEANER", "PEMBERSIH WINDOWS");
+            A("cleaner.title", "Windows Cleaner", "Pembersih Windows");
             A("cleaner.sub", "Move temporary files and caches to the Recycle Bin. You can restore them later.", "Pindahkan file sementara dan cache ke Recycle Bin. Anda bisa memulihkannya nanti.");
             A("cleaner.auto", "Automatic Cleaner", "Pembersih Otomatis");
             A("cleaner.autoDesc", "Clean all 3 targets in sequence.", "Bersihkan ketiga target secara berurutan.");
@@ -126,7 +132,7 @@ namespace Wmt
             A("cleaner.filesFound", "{0} files found in {1} items.", "{0} file ditemukan dalam {1} item.");
             A("cleaner.progress", "{0}% - {1}", "{0}% - {1}");
 
-            A("info.title", "SYSTEM INFORMATION", "INFORMASI SISTEM");
+            A("info.title", "System Information", "Informasi Sistem");
             A("info.sub", "Hardware and operating system overview.", "Ringkasan hardware dan sistem operasi.");
             A("info.refresh", "Refresh", "Muat Ulang");
             A("info.export", "Export to Desktop", "Ekspor ke Desktop");
@@ -188,7 +194,7 @@ namespace Wmt
             A("info.diskUsed", "used", "terpakai");
             A("info.loaded", "System information loaded.", "Informasi sistem dimuat.");
 
-            A("tools.title", "SYSTEM TOOLS", "ALAT SISTEM");
+            A("tools.title", "System Tools", "Alat Sistem");
             A("tools.sub", "Restart to firmware, reset the icon cache, or schedule a shutdown.", "Restart ke firmware, reset cache ikon, atau jadwalkan shutdown.");
             A("tools.bios", "Restart to BIOS / UEFI", "Restart ke BIOS / UEFI");
             A("tools.biosDesc", "Restart the PC and open firmware settings on next boot (UEFI only).", "Restart PC dan buka pengaturan firmware saat boot berikutnya (hanya UEFI).");

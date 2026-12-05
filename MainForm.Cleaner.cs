@@ -9,7 +9,7 @@ namespace Wmt
 {
     public partial class MainForm
     {
-        private ProgressBar cleanBar;
+        private SlimBar cleanBar;
         private Label cleanStatus;
         private RichTextBox cleanLog;
 
@@ -21,10 +21,11 @@ namespace Wmt
             TableLayoutPanel layout = new TableLayoutPanel();
             layout.Dock = DockStyle.Fill;
             layout.ColumnCount = 1;
-            layout.RowCount = 3;
+            layout.RowCount = 4;
             layout.BackColor = Theme.Bg;
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 108));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             FlowLayoutPanel buttons = new FlowLayoutPanel();
@@ -78,23 +79,7 @@ namespace Wmt
             buttons.Controls.Add(user);
             buttons.Controls.Add(prefetch);
 
-            Panel progressPanel = new Panel();
-            progressPanel.Dock = DockStyle.Fill;
-            progressPanel.BackColor = Theme.Bg;
-
-            cleanBar = new ProgressBar();
-            cleanBar.Dock = DockStyle.Top;
-            cleanBar.Height = 14;
-            cleanBar.Minimum = 0;
-            cleanBar.Maximum = 100;
-            cleanBar.Style = ProgressBarStyle.Continuous;
-
-            cleanStatus = Theme.Label(Loc.T("common.ready"), 9f, false, Theme.Muted);
-            cleanStatus.Dock = DockStyle.Fill;
-            cleanStatus.TextAlign = ContentAlignment.BottomLeft;
-
-            progressPanel.Controls.Add(cleanStatus);
-            progressPanel.Controls.Add(cleanBar);
+            Panel progressPanel = ProgressPanel(out cleanBar, out cleanStatus);
 
             Panel header = new Panel();
             header.Dock = DockStyle.Fill;
@@ -120,7 +105,8 @@ namespace Wmt
 
             layout.Controls.Add(buttons, 0, 0);
             layout.Controls.Add(progressPanel, 0, 1);
-            layout.Controls.Add(cleanLog, 0, 2);
+            layout.Controls.Add(header, 0, 2);
+            layout.Controls.Add(cleanLog, 0, 3);
             body.Controls.Add(layout);
             return page;
         }

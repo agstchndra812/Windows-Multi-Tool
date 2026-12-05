@@ -10,7 +10,7 @@ namespace Wmt
 {
     public partial class MainForm
     {
-        private ProgressBar toolsBar;
+        private SlimBar toolsBar;
         private Label toolsLabel;
 
         private Control BuildTools()
@@ -28,7 +28,7 @@ namespace Wmt
 
             Panel progress = ProgressPanel(out toolsBar, out toolsLabel);
             progress.Width = 700;
-            progress.Height = 58;
+            progress.Height = 64;
             progress.Margin = new Padding(0, 0, 0, 14);
             flow.Controls.Add(progress);
 
@@ -106,23 +106,21 @@ namespace Wmt
 
         private Panel Group(string title, string description, Color accent)
         {
-            Panel outer = new Panel();
+            Surface outer = new Surface();
             outer.Width = 700;
             outer.Height = 152;
+            outer.FillColor = Theme.Panel;
             outer.BackColor = Theme.Panel;
+            outer.AccentStripe = accent;
+            outer.Radius = 14;
+            outer.Padding = new Padding(22, 14, 18, 12);
             outer.Margin = new Padding(0, 0, 0, 14);
-
-            Panel stripe = new Panel();
-            stripe.Dock = DockStyle.Left;
-            stripe.Width = 4;
-            stripe.BackColor = accent;
 
             TableLayoutPanel inner = new TableLayoutPanel();
             inner.Dock = DockStyle.Fill;
             inner.ColumnCount = 1;
             inner.RowCount = 3;
             inner.BackColor = Theme.Panel;
-            inner.Padding = new Padding(20, 14, 18, 12);
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
             inner.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -144,7 +142,6 @@ namespace Wmt
             inner.Controls.Add(d, 0, 1);
             inner.Controls.Add(actions, 0, 2);
             outer.Controls.Add(inner);
-            outer.Controls.Add(stripe);
             outer.Tag = actions;
             return outer;
         }

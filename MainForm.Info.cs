@@ -80,9 +80,9 @@ namespace Wmt
             text.Height = 30;
             text.TextAlign = ContentAlignment.MiddleLeft;
 
-            ProgressBar bar = new ProgressBar();
+            SlimBar bar = new SlimBar();
             bar.Dock = DockStyle.Top;
-            bar.Height = 6;
+            bar.Height = 8;
             bar.Style = ProgressBarStyle.Marquee;
             bar.MarqueeAnimationSpeed = 25;
 
@@ -257,7 +257,7 @@ namespace Wmt
         private InfoCard RamCard(SpecData data)
         {
             int count = Math.Max(1, data.Rams.Count);
-            InfoCard card = new InfoCard(Loc.T("info.card.memory"), Theme.Green, 80 + count * 82);
+            InfoCard card = new InfoCard(Loc.T("info.card.memory"), Theme.Green, 96 + count * 84);
 
             TableLayoutPanel table = new TableLayoutPanel();
             table.Dock = DockStyle.Fill;
@@ -383,7 +383,7 @@ namespace Wmt
         private InfoCard StorageCard(SpecData data)
         {
             int count = Math.Max(1, data.Disks.Count);
-            InfoCard card = new InfoCard(Loc.T("info.card.storage"), Theme.Yellow, 78 + count * 84);
+            InfoCard card = new InfoCard(Loc.T("info.card.storage"), Theme.Yellow, 86 + count * 84);
 
             TableLayoutPanel table = new TableLayoutPanel();
             table.Dock = DockStyle.Fill;

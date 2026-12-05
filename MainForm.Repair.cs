@@ -6,7 +6,7 @@ namespace Wmt
 {
     public partial class MainForm
     {
-        private ProgressBar repairBar;
+        private SlimBar repairBar;
         private Label repairLabel;
 
         private Control BuildRepair()
