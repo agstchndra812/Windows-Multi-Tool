@@ -107,33 +107,36 @@ namespace Wmt
 
             // Pause Windows Update until a chosen date.
             Panel pauseUpdate = Group(Loc.T("tools.pauseUpdate"), Loc.T("tools.pauseUpdateDesc"), Theme.Yellow);
-            pauseUpdate.Height = 204;
+            pauseUpdate.Height = 276;
 
             TableLayoutPanel pauseLayout = new TableLayoutPanel();
             pauseLayout.Dock = DockStyle.Fill;
             pauseLayout.ColumnCount = 1;
-            pauseLayout.RowCount = 2;
+            pauseLayout.RowCount = 4;
             pauseLayout.BackColor = Theme.Panel;
-            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
-            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));   // pause until + picker
+            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));   // quick presets
+            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));   // actions
+            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));   // hint
 
+            // Row 0: clear label + friendly calendar picker (click to pick day/month/year).
             TableLayoutPanel pauseDateRow = new TableLayoutPanel();
             pauseDateRow.Dock = DockStyle.Fill;
             pauseDateRow.ColumnCount = 2;
             pauseDateRow.RowCount = 1;
             pauseDateRow.BackColor = Theme.Panel;
-            pauseDateRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96));
+            pauseDateRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
             pauseDateRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-            Label pauseLabel = Theme.Label(Loc.T("tools.pauseUntil"), 9.5f, false, Theme.Text);
+            Label pauseLabel = Theme.Label(Loc.T("tools.pauseUntil"), 9.5f, true, Theme.Text);
             pauseLabel.Dock = DockStyle.Fill;
             pauseLabel.TextAlign = ContentAlignment.MiddleLeft;
 
             DateTimePicker until = new DateTimePicker();
             until.Format = DateTimePickerFormat.Custom;
-            until.CustomFormat = "dd MMMM yyyy";
+            until.CustomFormat = "dddd, dd MMMM yyyy";
             until.ShowCheckBox = false;
-            until.ShowUpDown = true;
+            until.ShowUpDown = false; // calendar dropdown is easier for most users
             until.Dock = DockStyle.Fill;
             until.MinDate = DateTime.Today;
             until.MaxDate = DateTime.Today.AddYears(10);
@@ -141,6 +144,32 @@ namespace Wmt
             until.Font = Theme.Font(10f, false);
             until.Margin = new Padding(0, 5, 0, 5);
 
+            // Row 1: one-click presets.
+            FlowLayoutPanel presetRow = new FlowLayoutPanel();
+            presetRow.Dock = DockStyle.Fill;
+            presetRow.BackColor = Theme.Panel;
+            presetRow.WrapContents = true;
+            presetRow.Padding = new Padding(0, 4, 0, 0);
+
+            Button p1w = Theme.Flat(Loc.T("tools.pause1w"), Theme.Accent2);
+            p1w.Width = 92; p1w.Height = 30; p1w.Margin = new Padding(0, 0, 6, 0);
+            p1w.Click += delegate { until.Value = DateTime.Today.AddDays(7); };
+            Button p1m = Theme.Flat(Loc.T("tools.pause1m"), Theme.Accent2);
+            p1m.Width = 92; p1m.Height = 30; p1m.Margin = new Padding(0, 0, 6, 0);
+            p1m.Click += delegate { until.Value = DateTime.Today.AddMonths(1); };
+            Button p3m = Theme.Flat(Loc.T("tools.pause3m"), Theme.Accent2);
+            p3m.Width = 92; p3m.Height = 30; p3m.Margin = new Padding(0, 0, 6, 0);
+            p3m.Click += delegate { until.Value = DateTime.Today.AddMonths(3); };
+            Button p1y = Theme.Flat(Loc.T("tools.pause1y"), Theme.Accent2);
+            p1y.Width = 92; p1y.Height = 30; p1y.Margin = new Padding(0, 0, 0, 0);
+            p1y.Click += delegate { until.Value = DateTime.Today.AddYears(1); };
+
+            presetRow.Controls.Add(p1w);
+            presetRow.Controls.Add(p1m);
+            presetRow.Controls.Add(p3m);
+            presetRow.Controls.Add(p1y);
+
+            // Row 2: main actions.
             FlowLayoutPanel pauseButtons = new FlowLayoutPanel();
             pauseButtons.Dock = DockStyle.Fill;
             pauseButtons.BackColor = Theme.Panel;
@@ -148,7 +177,7 @@ namespace Wmt
             pauseButtons.Padding = new Padding(0, 6, 0, 0);
 
             Button pauseApply = Theme.Flat(Loc.T("tools.pauseApply"), Theme.Yellow);
-            pauseApply.Width = 150;
+            pauseApply.Width = 190;
             pauseApply.Margin = new Padding(0, 0, 8, 4);
             pauseApply.Click += delegate { PauseWindowsUpdate(until.Value); };
 
@@ -157,12 +186,21 @@ namespace Wmt
             pauseResume.Margin = new Padding(0, 0, 0, 4);
             pauseResume.Click += delegate { ResumeWindowsUpdate(); };
 
-            pauseDateRow.Controls.Add(pauseLabel, 0, 0);
-            pauseDateRow.Controls.Add(until, 1, 0);
             pauseButtons.Controls.Add(pauseApply);
             pauseButtons.Controls.Add(pauseResume);
+
+            // Row 3: plain-language hint.
+            Label pauseHint = Theme.Label(Loc.T("tools.pauseHint"), 8.5f, false, Theme.Muted);
+            pauseHint.Dock = DockStyle.Fill;
+            pauseHint.TextAlign = ContentAlignment.TopLeft;
+            pauseHint.Padding = new Padding(0, 4, 0, 0);
+
+            pauseDateRow.Controls.Add(pauseLabel, 0, 0);
+            pauseDateRow.Controls.Add(until, 1, 0);
             pauseLayout.Controls.Add(pauseDateRow, 0, 0);
-            pauseLayout.Controls.Add(pauseButtons, 0, 1);
+            pauseLayout.Controls.Add(presetRow, 0, 1);
+            pauseLayout.Controls.Add(pauseButtons, 0, 2);
+            pauseLayout.Controls.Add(pauseHint, 0, 3);
             Actions(pauseUpdate).Controls.Add(pauseLayout);
             flow.Controls.Add(pauseUpdate);
 
