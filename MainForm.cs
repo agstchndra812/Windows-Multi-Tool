@@ -568,10 +568,33 @@ namespace Wmt
             }
         }
 
-        private void OpenActivate()
+        private void LaunchActivate()
         {
-            DialogResult r = MessageBox.Show(Loc.T("activate.confirm"), Loc.T("activate.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            DialogResult r = MessageBox.Show(Loc.T("activate.confirm"), Loc.T("activate.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (r != DialogResult.Yes) return;
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo(
+                    "powershell.exe",
+                    "-NoProfile -ExecutionPolicy Bypass -Command \"irm https://get.activated.win | iex\"");
+                psi.UseShellExecute = true;
+                psi.WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                Process.Start(psi);
+                SetStatus(Loc.T("activate.launched"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Loc.T("activate.fail") + "\n\n" + ex.Message, Loc.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void OpenActivateRepo()
+        {
             try
             {
                 Process.Start("https://github.com/massgravel/microsoft-activation-scripts");

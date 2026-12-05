@@ -19,8 +19,8 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.3", "Versi 1.3");
-            A("app.repo", "Source on GitHub", "Sumber di GitHub");
+            A("app.version", "Version 1.4", "Versi 1.4");
+            A("app.repo", "Visit Repository", "Kunjungi Repositori");
             A("app.admin", "Administrator", "Administrator");
 
             A("nav.dashboard", "Dashboard", "Dasbor");
@@ -44,7 +44,7 @@ namespace Wmt
             A("dash.chip.cancel", "Cancel anytime", "Bisa dibatalkan");
 
             A("card.activate.title", "Activate Windows", "Aktivasi Windows");
-            A("card.activate.desc", "Open the official Microsoft Activation Scripts documentation.", "Buka dokumentasi resmi Microsoft Activation Scripts.");
+            A("card.activate.desc", "Launch Microsoft Activation Scripts to activate Windows.", "Jalankan Microsoft Activation Scripts untuk aktivasi Windows.");
             A("card.ctt.title", "CTT Tools", "Alat CTT");
             A("card.ctt.desc", "Debloat Windows with Chris Titus Tech's WinUtil.", "Debloat Windows dengan WinUtil dari Chris Titus Tech.");
             A("card.repair.title", "Windows Repair", "Perbaikan Windows");
@@ -73,11 +73,14 @@ namespace Wmt
             A("common.no", "No", "Tidak");
 
             A("activate.title", "Activate Windows", "Aktivasi Windows");
-            A("activate.sub", "Official documentation only. Nothing is downloaded or changed.", "Hanya dokumentasi resmi. Tidak ada yang diunduh atau diubah.");
-            A("activate.body", "This opens the public documentation from massgravel / Microsoft-Activation-Scripts. This app does not perform activation.", "Ini membuka dokumentasi publik dari massgravel / Microsoft-Activation-Scripts. Aplikasi ini tidak melakukan aktivasi.");
-            A("activate.note", "Official Windows activation requires a valid license/key from Microsoft. This menu does not bypass or change licensing.", "Aktivasi Windows resmi membutuhkan lisensi/kunci yang sah dari Microsoft. Menu ini tidak melewati atau mengubah lisensi.");
-            A("activate.open", "Open in Browser", "Buka di Browser");
-            A("activate.confirm", "Open the activation documentation in your browser?", "Buka dokumentasi aktivasi di browser?");
+            A("activate.sub", "Launch Microsoft Activation Scripts from get.activated.win in a separate window.", "Jalankan Microsoft Activation Scripts dari get.activated.win di jendela terpisah.");
+            A("activate.body", "This launches Microsoft Activation Scripts (MAS), the open-source launcher at get.activated.win, in a new PowerShell window. The app only starts the script; every activation choice is made inside MAS.", "Ini menjalankan Microsoft Activation Scripts (MAS), launcher open-source di get.activated.win, dalam jendela PowerShell baru. Aplikasi hanya menjalankan skripnya; semua pilihan aktivasi dilakukan di dalam MAS.");
+            A("activate.note", "MAS needs administrator rights and may show a UAC prompt. Review every option before applying changes. Use at your own risk.", "MAS membutuhkan hak administrator dan mungkin menampilkan prompt UAC. Periksa setiap opsi sebelum menerapkan perubahan. Gunakan dengan risiko Anda sendiri.");
+            A("activate.run", "Run Activation", "Jalankan Aktivasi");
+            A("activate.github", "Open GitHub", "Buka GitHub");
+            A("activate.confirm", "This downloads and runs Microsoft Activation Scripts from get.activated.win in a new PowerShell window.\n\nContinue?", "Ini akan mengunduh dan menjalankan Microsoft Activation Scripts dari get.activated.win di jendela PowerShell baru.\n\nLanjutkan?");
+            A("activate.launched", "Microsoft Activation Scripts is starting in PowerShell...", "Microsoft Activation Scripts sedang dijalankan di PowerShell...");
+            A("activate.fail", "Failed to launch Microsoft Activation Scripts.", "Gagal menjalankan Microsoft Activation Scripts.");
             A("activate.done", "Browser opened.", "Browser dibuka.");
             A("activate.source", "Source", "Sumber");
 

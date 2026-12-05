@@ -21,6 +21,7 @@ Windows Multi Tool is designed for users who want a clear, guided way to perform
 - **Live progress** — repair, cleanup, and system tool actions show the current step, percentage, and status while they run.
 - **Cancel and one-at-a-time** — long-running tasks can be cancelled, and other actions stay locked until the current task ends.
 - **Optional debloat** — launch Chris Titus Tech's WinUtil directly from the sidebar.
+- **Optional activation** — launch Microsoft Activation Scripts from the sidebar when needed.
 - **Practical utilities** — firmware restart, icon cache reset, and shutdown timer are available in the same app.
 
 This repository contains the C# source code, WinForms interface, build script, application icon, and documentation needed to build the executable.
@@ -33,6 +34,8 @@ The app opens on a gradient dashboard with quick-access cards for every module. 
 
 ![Dashboard](docs/dashboard.png)
 
+![Activate Windows](docs/activate.png)
+
 ![System Information](docs/system-info.png)
 
 ![CTT Tools](docs/ctt.png)
@@ -42,7 +45,7 @@ The app opens on a gradient dashboard with quick-access cards for every module. 
 - Windows 10 or Windows 11
 - .NET Framework 4.x
 - Administrator privileges
-- Internet connection is optional; it is only needed when opening documentation links or launching WinUtil
+- Internet connection is optional; it is only needed when launching Microsoft Activation Scripts or WinUtil
 
 ## Download
 
@@ -77,7 +80,7 @@ The script uses the `csc.exe` compiler included with .NET Framework, so Visual S
 
 - The cleaner moves files to the Recycle Bin, so they can be restored.
 - System repair operations may take time and require administrator privileges.
-- The activation option only opens public documentation; it does not download or run any script.
+- **Activate Windows** launches Microsoft Activation Scripts from `get.activated.win`, an external open-source script fetched after a confirmation prompt. Activation runs in a separate PowerShell window and needs administrator rights. Review its options carefully and use it at your own risk.
 - **CTT Tools** launches Chris Titus Tech's WinUtil, an external open-source script fetched from `christitustech/winutil` after a confirmation prompt. All changes made by WinUtil are outside this app; review its options carefully.
 - The app itself does not send data or telemetry.
 - Only run the executable from a source you trust.

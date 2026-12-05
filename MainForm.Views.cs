@@ -35,7 +35,7 @@ namespace Wmt
             flow.Padding = new Padding(0, 0, 0, 0);
 
             flow.Controls.Add(new Card(Loc.T("card.activate.title"), Loc.T("card.activate.desc"), Theme.Yellow,
-                delegate { OpenActivate(); }, Theme.IconActivate));
+                delegate { ShowView(ViewActivate); }, Theme.IconActivate));
             flow.Controls.Add(new Card(Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Color.FromArgb(251, 146, 60),
                 delegate { ShowView(ViewCtt); }, Theme.IconCtt));
             flow.Controls.Add(new Card(Loc.T("card.repair.title"), Loc.T("card.repair.desc"), Theme.Accent,
@@ -85,15 +85,21 @@ namespace Wmt
             actions.BackColor = Theme.Bg;
             actions.Margin = new Padding(0, 0, 0, 0);
 
-            Button open = Theme.Flat(Loc.T("activate.open"), Theme.Yellow);
-            open.Width = 190;
-            open.Margin = new Padding(0, 0, 0, 0);
-            open.Click += delegate { OpenActivate(); };
+            Button run = Theme.Flat(Loc.T("activate.run"), Theme.Yellow);
+            run.Width = 190;
+            run.Margin = new Padding(0, 0, 10, 0);
+            run.Click += delegate { LaunchActivate(); };
 
-            actions.Controls.Add(open);
+            Button github = Theme.Flat(Loc.T("activate.github"), Theme.Accent2);
+            github.Width = 150;
+            github.Margin = new Padding(0, 0, 0, 0);
+            github.Click += delegate { OpenActivateRepo(); };
+
+            actions.Controls.Add(run);
+            actions.Controls.Add(github);
 
             flow.Controls.Add(intro);
-            flow.Controls.Add(Callout(Loc.T("activate.note"), Theme.Yellow, 112));
+            flow.Controls.Add(Callout(Loc.T("activate.note"), Theme.Yellow, 132));
             flow.Controls.Add(source);
             flow.Controls.Add(link);
             flow.Controls.Add(actions);
