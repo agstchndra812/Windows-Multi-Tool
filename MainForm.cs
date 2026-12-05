@@ -109,7 +109,7 @@ namespace Wmt
 
             Button exit = Theme.Flat(Loc.T("nav.exit"), Theme.Red);
             exit.Dock = DockStyle.Top;
-            exit.Height = 36;
+            exit.Height = 26;
             exit.Click += delegate { Close(); };
 
             Panel spacer = new Panel();
