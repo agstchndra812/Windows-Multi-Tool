@@ -143,7 +143,7 @@ namespace Wmt
         public ModernScrollBar(ScrollableControl view)
         {
             this.view = view;
-            Width = 10;
+            Width = 8;
             Color bg = view.BackColor;
             if (bg.A < 255) bg = Theme.Bg;
             BackColor = bg;
@@ -247,7 +247,7 @@ namespace Wmt
             int maxVal = Math.Max(1, MaxValue());
             int val = Math.Min(maxVal, Math.Max(0, -view.AutoScrollPosition.Y));
             int top = 4 + (int)((long)travel * val / maxVal);
-            int w = dragging ? 9 : (hover ? 8 : 7);
+            int w = dragging ? 8 : (hover ? 7 : 6);
             return new Rectangle((Width - w) / 2, top, w, thumbH);
         }
 
@@ -268,15 +268,15 @@ namespace Wmt
 
             if (MaxValue() <= 0) return;
 
-            Rectangle track = new Rectangle(Width / 2 - 2, 4, 4, Math.Max(1, Height - 8));
+            Rectangle track = new Rectangle(Width / 2 - 1, 4, 3, Math.Max(1, Height - 8));
             using (GraphicsPath path = Theme.Round(track, 2))
             {
-                using (SolidBrush brush = new SolidBrush(Theme.WithAlpha(Theme.Line, 130)))
+                using (SolidBrush brush = new SolidBrush(Theme.WithAlpha(Theme.Text, 28)))
                     g.FillPath(brush, path);
             }
 
             Rectangle thumb = Thumb();
-            Color color = Theme.Blend(Theme.Line, Theme.Text, dragging ? 0.75 : (hover ? 0.55 : 0.34));
+            Color color = Theme.Blend(Theme.Line, Theme.Text, dragging ? 0.85 : (hover ? 0.65 : 0.4));
             using (GraphicsPath path = Theme.Round(thumb, 4))
             {
                 using (SolidBrush brush = new SolidBrush(color))

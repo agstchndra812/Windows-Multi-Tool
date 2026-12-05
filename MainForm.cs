@@ -182,6 +182,7 @@ namespace Wmt
             ResumeLayout();
 
             RebuildNav();
+            Theme.AttachScroll(sideLayout, navList);
         }
 
         private void RebuildNav()
