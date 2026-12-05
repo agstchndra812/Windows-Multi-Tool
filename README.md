@@ -4,7 +4,7 @@
 ![.NET](https://img.shields.io/badge/.NET%20Framework-4.x-818cf8)
 ![License](https://img.shields.io/badge/license-MIT-fbbf24)
 
-**Windows Multi Tool** is a portable Windows maintenance app with a modern dark interface. It brings system repair, safe cleanup, hardware reporting, and useful system utilities into one executable.
+**Windows Multi Tool** is a portable Windows maintenance app with a modern dark interface. It brings system repair, safe cleanup, hardware reporting, optional debloating, and useful system utilities into one executable.
 
 Built with C# WinForms for .NET Framework 4.x. The result is a single application with no installer, no background service, and no bundled third-party tools.
 
@@ -17,6 +17,8 @@ Windows Multi Tool is designed for users who want a clear, guided way to perform
 - **Bilingual** — switch between Indonesian and English from the sidebar.
 - **Safe by design** — the cleaner moves files to the Recycle Bin instead of deleting them permanently.
 - **Readable reports** — system information is presented in cards, not a wall of text.
+- **Live progress** — repair, cleanup, and system tool actions show progress and status while they run.
+- **Optional debloat** — launch Chris Titus Tech's WinUtil directly from the sidebar.
 - **Practical utilities** — firmware restart, icon cache reset, and shutdown timer are available in the same app.
 
 This repository contains the C# source code, WinForms interface, build script, application icon, and documentation needed to build the executable.
@@ -31,12 +33,14 @@ The app uses a dark, card-based interface with a sidebar for switching between m
 
 ![System Information](docs/system-info.png)
 
+![CTT Tools](docs/ctt.png)
+
 ## Requirements
 
 - Windows 10 or Windows 11
 - .NET Framework 4.x
 - Administrator privileges
-- Internet connection is optional; it is only needed when opening documentation links
+- Internet connection is optional; it is only needed when opening documentation links or launching WinUtil
 
 ## Download
 
@@ -65,14 +69,15 @@ The script uses the `csc.exe` compiler included with .NET Framework, so Visual S
 3. Accept the UAC prompt.
 4. Choose a section from the sidebar.
 5. Switch the language with the sidebar button if needed.
-6. Follow the confirmation prompts before running repair, cleanup, or system utility actions.
+6. Follow the confirmation prompts before running repair, cleanup, system utility, or WinUtil actions.
 
 ## Safety and security
 
 - The cleaner moves files to the Recycle Bin, so they can be restored.
 - System repair operations may take time and require administrator privileges.
-- The activation option only opens public documentation; no third-party script is executed.
-- The app does not send data or telemetry.
+- The activation option only opens public documentation; it does not download or run any script.
+- **CTT Tools** launches Chris Titus Tech's WinUtil, an external open-source script fetched from `christitustech/winutil` after a confirmation prompt. All changes made by WinUtil are outside this app; review its options carefully.
+- The app itself does not send data or telemetry.
 - Only run the executable from a source you trust.
 - The application is not digitally signed. Windows SmartScreen may show a warning; choose **More info → Run anyway** only if you trust the file.
 - Save your work before using firmware restart or shutdown actions.
@@ -83,6 +88,7 @@ Created by **Miaw**.
 
 - GitHub: https://github.com/agstchndra812
 - Microsoft Activation Scripts documentation: https://github.com/massgravel/microsoft-activation-scripts
+- Chris Titus Tech WinUtil: https://github.com/christitustech/winutil
 
 ## License
 

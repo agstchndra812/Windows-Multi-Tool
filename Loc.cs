@@ -19,11 +19,13 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.1", "Versi 1.1");
+            A("app.version", "Version 1.2", "Versi 1.2");
+            A("app.repo", "Source on GitHub", "Sumber di GitHub");
             A("app.admin", "Administrator", "Administrator");
 
             A("nav.dashboard", "Dashboard", "Dasbor");
             A("nav.activate", "Activate Windows", "Aktivasi Windows");
+            A("nav.ctt", "CTT Tools", "Alat CTT");
             A("nav.repair", "Windows Repair", "Perbaikan Windows");
             A("nav.cleaner", "Windows Cleaner", "Pembersih Windows");
             A("nav.info", "System Information", "Informasi Sistem");
@@ -37,6 +39,8 @@ namespace Wmt
 
             A("card.activate.title", "Activate Windows", "Aktivasi Windows");
             A("card.activate.desc", "Open the official Microsoft Activation Scripts documentation.", "Buka dokumentasi resmi Microsoft Activation Scripts.");
+            A("card.ctt.title", "CTT Tools", "Alat CTT");
+            A("card.ctt.desc", "Debloat Windows with Chris Titus Tech's WinUtil.", "Debloat Windows dengan WinUtil dari Chris Titus Tech.");
             A("card.repair.title", "Windows Repair", "Perbaikan Windows");
             A("card.repair.desc", "DISM and SFC tools to repair Windows system files.", "Alat DISM dan SFC untuk memperbaiki file sistem Windows.");
             A("card.cleaner.title", "Windows Cleaner", "Pembersih Windows");
@@ -68,6 +72,16 @@ namespace Wmt
             A("activate.done", "Browser opened.", "Browser dibuka.");
             A("activate.source", "Source", "Sumber");
 
+            A("ctt.title", "CTT TOOLS (DEBLOAT)", "ALAT CTT (DEBLOAT)");
+            A("ctt.sub", "Launch Chris Titus Tech's WinUtil to debloat Windows, apply tweaks, and install apps.", "Jalankan WinUtil dari Chris Titus Tech untuk debloat Windows, menerapkan tweak, dan memasang aplikasi.");
+            A("ctt.body", "WinUtil is an open-source Windows utility by Chris Titus Tech. It can remove built-in apps, adjust services and privacy settings, and install common software. This app only launches the official script; all changes are made by WinUtil.", "WinUtil adalah utilitas Windows open-source dari Chris Titus Tech. WinUtil dapat menghapus aplikasi bawaan, mengatur service dan privasi, serta memasang software umum. Aplikasi ini hanya menjalankan skrip resminya; semua perubahan dilakukan oleh WinUtil.");
+            A("ctt.note", "WinUtil is downloaded from christitustech/winutil and runs in a separate PowerShell window. Review every option before applying changes. Use at your own risk.", "WinUtil diunduh dari christitustech/winutil dan berjalan di jendela PowerShell terpisah. Periksa setiap opsi sebelum menerapkan perubahan. Gunakan dengan risiko Anda sendiri.");
+            A("ctt.launch", "Launch WinUtil", "Jalankan WinUtil");
+            A("ctt.github", "Open GitHub", "Buka GitHub");
+            A("ctt.confirm", "This downloads and runs Chris Titus Tech's WinUtil from christitustech/winutil in a new PowerShell window.\n\nContinue?", "Ini akan mengunduh dan menjalankan WinUtil dari christitustech/winutil di jendela PowerShell baru.\n\nLanjutkan?");
+            A("ctt.launched", "WinUtil is starting in PowerShell...", "WinUtil sedang dijalankan di PowerShell...");
+            A("ctt.fail", "Failed to launch WinUtil.", "Gagal menjalankan WinUtil.");
+
             A("repair.title", "WINDOWS REPAIR", "PERBAIKAN WINDOWS");
             A("repair.sub", "Repair Windows system components and files. This may take a while.", "Perbaiki komponen dan file sistem Windows. Proses ini bisa memakan waktu.");
             A("repair.auto", "Automatic Repair", "Perbaikan Otomatis");
@@ -81,6 +95,7 @@ namespace Wmt
             A("repair.sfc", "SFC Scannow", "SFC Scannow");
             A("repair.sfcDesc", "Scan and repair protected system files.", "Pindai dan perbaiki file sistem yang dilindungi.");
             A("repair.running", "Running: {0}", "Menjalankan: {0}");
+            A("repair.step", "Step {0} of {1}: {2}", "Langkah {0} dari {1}: {2}");
             A("repair.finished", "All steps finished. Review the output above.", "Semua langkah selesai. Periksa keluaran di atas.");
             A("repair.confirmAuto", "Run the full automatic repair now?", "Jalankan perbaikan otomatis lengkap sekarang?");
 
@@ -189,6 +204,9 @@ namespace Wmt
             A("tools.busy", "Please wait for the current task to finish.", "Mohon tunggu hingga tugas saat ini selesai.");
             A("tools.biosOk", "Restart command sent. The PC will reboot into firmware settings.", "Perintah restart dikirim. PC akan reboot ke pengaturan firmware.");
             A("tools.zeroHint", "Set 0 and press Schedule to cancel.", "Isi 0 lalu tekan Jadwalkan untuk membatalkan.");
+            A("tools.iconStep", "Resetting icon cache...", "Mereset cache ikon...");
+            A("tools.scheduling", "Scheduling shutdown...", "Menjadwalkan shutdown...");
+            A("tools.cancelling", "Cancelling shutdown timer...", "Membatalkan timer shutdown...");
         }
 
         public static string T(string key)

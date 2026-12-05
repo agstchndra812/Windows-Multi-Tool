@@ -10,6 +10,9 @@ namespace Wmt
 {
     public partial class MainForm
     {
+        private ProgressBar toolsBar;
+        private Label toolsLabel;
+
         private Control BuildTools()
         {
             Panel body;
@@ -22,6 +25,12 @@ namespace Wmt
             flow.AutoScroll = true;
             flow.BackColor = Theme.Bg;
             flow.Padding = new Padding(0, 6, 0, 0);
+
+            Panel progress = ProgressPanel(out toolsBar, out toolsLabel);
+            progress.Width = 700;
+            progress.Height = 58;
+            progress.Margin = new Padding(0, 0, 0, 14);
+            flow.Controls.Add(progress);
 
             Panel bios = Group(Loc.T("tools.bios"), Loc.T("tools.biosDesc"), Theme.Yellow);
             Button biosButton = Theme.Flat(Loc.T("tools.bios"), Theme.Yellow);
@@ -158,13 +167,16 @@ namespace Wmt
             try
             {
                 SetStatus(Loc.T("tools.bios"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.bios"));
                 int code = await Runner.RunAsync("shutdown.exe", "/r /fw /t 0", null);
                 if (code == 0)
                 {
+                    SetProgress(toolsBar, toolsLabel, 100, Loc.T("tools.biosOk"));
                     SetStatus(Loc.T("tools.biosOk"));
                 }
                 else
                 {
+                    SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.biosFail"));
                     SetStatus(Loc.T("tools.biosFail"));
                     MessageBox.Show(Loc.T("tools.biosFail"), Loc.T("tools.bios"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
@@ -188,7 +200,15 @@ namespace Wmt
             try
             {
                 SetStatus(Loc.T("tools.icon"));
-                await Task.Run((Action)delegate { ResetIconCache(); });
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.iconStep"));
+                await Task.Run((Action)delegate
+                {
+                    ResetIconCache(delegate(int pct)
+                    {
+                        SetProgress(toolsBar, toolsLabel, pct, Loc.T("tools.iconStep"));
+                    });
+                });
+                SetProgress(toolsBar, toolsLabel, 100, Loc.T("tools.iconDone"));
                 SetStatus(Loc.T("tools.iconDone"));
                 MessageBox.Show(Loc.T("tools.iconDone"), Loc.T("tools.icon"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -198,13 +218,15 @@ namespace Wmt
             }
         }
 
-        private static void ResetIconCache()
+        private static void ResetIconCache(Action<int> progress)
         {
+            Report(progress, 5);
             foreach (Process p in Process.GetProcessesByName("explorer"))
             {
                 try { p.Kill(); } catch { }
             }
             Thread.Sleep(300);
+            Report(progress, 20);
 
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string dir = Path.Combine(local, "Microsoft", "Windows", "Explorer");
@@ -214,12 +236,20 @@ namespace Wmt
                 TryDeletePattern(dir, "iconcache*.db");
                 TryDeletePattern(dir, "thumbcache*.db");
                 Thread.Sleep(250);
+                Report(progress, 30 + (attempt + 1) * 12);
             }
 
+            Report(progress, 90);
             if (Process.GetProcessesByName("explorer").Length == 0)
             {
                 try { Process.Start("explorer.exe"); } catch { }
             }
+            Report(progress, 100);
+        }
+
+        private static void Report(Action<int> progress, int value)
+        {
+            if (progress != null) progress(value);
         }
 
         private static void TryDelete(string path)
@@ -253,15 +283,18 @@ namespace Wmt
             busy = true;
             try
             {
-                SetStatus(Loc.T("common.running"));
+                SetStatus(Loc.T("tools.scheduling"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.scheduling"));
                 int code = await Runner.RunAsync("shutdown.exe", "/s /t " + (minutes * 60), null);
                 if (code == 0)
                 {
+                    SetProgress(toolsBar, toolsLabel, 100, Loc.F("tools.scheduled", minutes));
                     SetStatus(Loc.F("tools.scheduled", minutes));
                     MessageBox.Show(Loc.F("tools.scheduled", minutes), Loc.T("tools.timer"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
+                    SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.timerFail"));
                     SetStatus(Loc.T("tools.timerFail"));
                     MessageBox.Show(Loc.T("tools.timerFail"), Loc.T("tools.timer"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
@@ -282,14 +315,18 @@ namespace Wmt
             busy = true;
             try
             {
+                SetStatus(Loc.T("tools.cancelling"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.cancelling"));
                 int code = await Runner.RunAsync("shutdown.exe", "/a", null);
                 if (code == 0)
                 {
+                    SetProgress(toolsBar, toolsLabel, 100, Loc.T("tools.cancelled"));
                     SetStatus(Loc.T("tools.cancelled"));
                     MessageBox.Show(Loc.T("tools.cancelled"), Loc.T("tools.timer"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
+                    SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.noTimer"));
                     SetStatus(Loc.T("tools.noTimer"));
                     MessageBox.Show(Loc.T("tools.noTimer"), Loc.T("tools.timer"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }

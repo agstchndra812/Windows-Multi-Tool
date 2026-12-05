@@ -6,6 +6,9 @@ namespace Wmt
 {
     public partial class MainForm
     {
+        private ProgressBar repairBar;
+        private Label repairLabel;
+
         private Control BuildRepair()
         {
             Panel body;
@@ -14,9 +17,10 @@ namespace Wmt
             TableLayoutPanel layout = new TableLayoutPanel();
             layout.Dock = DockStyle.Fill;
             layout.ColumnCount = 1;
-            layout.RowCount = 3;
+            layout.RowCount = 4;
             layout.BackColor = Theme.Bg;
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 108));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
@@ -69,9 +73,12 @@ namespace Wmt
             RichTextBox log = NewLogBox();
             activeLog = log;
 
+            Panel progress = ProgressPanel(out repairBar, out repairLabel);
+
             layout.Controls.Add(buttons, 0, 0);
-            layout.Controls.Add(header, 0, 1);
-            layout.Controls.Add(log, 0, 2);
+            layout.Controls.Add(progress, 0, 1);
+            layout.Controls.Add(header, 0, 2);
+            layout.Controls.Add(log, 0, 3);
             body.Controls.Add(layout);
             return page;
         }

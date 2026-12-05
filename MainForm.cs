@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -14,6 +15,7 @@ namespace Wmt
         private const int ViewCleaner = 3;
         private const int ViewInfo = 4;
         private const int ViewTools = 5;
+        private const int ViewCtt = 6;
 
         private int currentView = ViewDash;
         private bool busy;
@@ -62,7 +64,7 @@ namespace Wmt
             sideLayout.ColumnCount = 1;
             sideLayout.RowCount = 3;
             sideLayout.BackColor = Theme.Side;
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 142));
             sideLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
 
@@ -90,6 +92,22 @@ namespace Wmt
             ver.Height = 20;
             ver.TextAlign = ContentAlignment.MiddleLeft;
 
+            LinkLabel repo = new LinkLabel();
+            repo.Text = Loc.T("app.repo");
+            repo.Dock = DockStyle.Top;
+            repo.Height = 22;
+            repo.TextAlign = ContentAlignment.MiddleLeft;
+            repo.BackColor = Theme.Side;
+            repo.Font = Theme.Font(8.5f, false);
+            repo.LinkColor = Theme.Accent;
+            repo.ActiveLinkColor = Theme.Text;
+            repo.VisitedLinkColor = Theme.Accent;
+            repo.LinkBehavior = LinkBehavior.HoverUnderline;
+            repo.Cursor = Cursors.Hand;
+            repo.Click += delegate { OpenProjectRepo(); };
+            tips.SetToolTip(repo, "https://github.com/agstchndra812/Windows-Multi-Tool");
+
+            brand.Controls.Add(repo);
             brand.Controls.Add(ver);
             brand.Controls.Add(by);
             brand.Controls.Add(logo2);
@@ -176,6 +194,7 @@ namespace Wmt
             navList.Controls.Clear();
             AddNav(Loc.T("nav.dashboard"), ViewDash);
             AddNav(Loc.T("nav.activate"), ViewActivate);
+            AddNav(Loc.T("nav.ctt"), ViewCtt);
             AddNav(Loc.T("nav.repair"), ViewRepair);
             AddNav(Loc.T("nav.cleaner"), ViewCleaner);
             AddNav(Loc.T("nav.info"), ViewInfo);
@@ -235,6 +254,7 @@ namespace Wmt
             switch (view)
             {
                 case ViewActivate: page = BuildActivate(); break;
+                case ViewCtt: page = BuildCtt(); break;
                 case ViewRepair: page = BuildRepair(); break;
                 case ViewCleaner: page = BuildCleaner(); break;
                 case ViewInfo: page = BuildInfo(); break;
@@ -287,6 +307,70 @@ namespace Wmt
             else statusLabel.Text = text;
         }
 
+        private Panel ProgressPanel(out ProgressBar bar, out Label label)
+        {
+            Panel panel = new Panel();
+            panel.Dock = DockStyle.Fill;
+            panel.BackColor = Theme.Bg;
+
+            bar = new ProgressBar();
+            bar.Dock = DockStyle.Top;
+            bar.Height = 14;
+            bar.Minimum = 0;
+            bar.Maximum = 100;
+            bar.Style = ProgressBarStyle.Continuous;
+
+            label = Theme.Label(Loc.T("common.ready"), 9f, false, Theme.Muted);
+            label.Dock = DockStyle.Fill;
+            label.TextAlign = ContentAlignment.BottomLeft;
+
+            panel.Controls.Add(label);
+            panel.Controls.Add(bar);
+            return panel;
+        }
+
+        private void SetProgress(ProgressBar bar, Label label, int value, string text)
+        {
+            if (bar == null || bar.IsDisposed) return;
+            if (bar.InvokeRequired)
+            {
+                bar.BeginInvoke((MethodInvoker)delegate { SetProgress(bar, label, value, text); });
+                return;
+            }
+            if (bar.Style != ProgressBarStyle.Continuous) bar.Style = ProgressBarStyle.Continuous;
+            if (value < bar.Minimum) value = bar.Minimum;
+            if (value > bar.Maximum) value = bar.Maximum;
+            bar.Value = value;
+            if (text != null && label != null && !label.IsDisposed) label.Text = text;
+        }
+
+        private void SetProgressMarquee(ProgressBar bar, Label label, string text)
+        {
+            if (bar == null || bar.IsDisposed) return;
+            if (bar.InvokeRequired)
+            {
+                bar.BeginInvoke((MethodInvoker)delegate { SetProgressMarquee(bar, label, text); });
+                return;
+            }
+            bar.Style = ProgressBarStyle.Marquee;
+            bar.MarqueeAnimationSpeed = 25;
+            if (text != null && label != null && !label.IsDisposed) label.Text = text;
+        }
+
+        private static bool TryParsePercent(string line, out int percent)
+        {
+            percent = 0;
+            if (string.IsNullOrEmpty(line)) return false;
+            MatchCollection matches = Regex.Matches(line, @"(\d{1,3})(?:[.,]\d+)?\s*%");
+            if (matches.Count == 0) return false;
+            int value;
+            if (!int.TryParse(matches[matches.Count - 1].Groups[1].Value, out value)) return false;
+            if (value < 0) value = 0;
+            if (value > 100) value = 100;
+            percent = value;
+            return true;
+        }
+
         private void AppendLog(string line)
         {
             RichTextBox box = activeLog;
@@ -325,14 +409,38 @@ namespace Wmt
             ClearLog();
             try
             {
+                int total = commands.Length > 0 ? commands.Length : 1;
                 for (int i = 0; i < commands.Length; i++)
                 {
+                    int stepIndex = i;
+                    int basePercent = (100 * stepIndex) / total;
+                    int span = 100 / total;
+                    int highest = basePercent;
+                    string command = commands[stepIndex];
+                    string stepText = Loc.F("repair.step", stepIndex + 1, total, command);
+
+                    SetProgressMarquee(repairBar, repairLabel, stepText);
                     SetStatus(Loc.F("repair.running", title));
-                    AppendLog("> " + commands[i]);
-                    int code = await Runner.RunAsync("cmd.exe", "/c " + commands[i] + " 2>&1", AppendLog);
+                    AppendLog("> " + command);
+
+                    int code = await Runner.RunAsync("cmd.exe", "/c " + command + " 2>&1", delegate(string line)
+                    {
+                        AppendLog(line);
+                        int found;
+                        if (!TryParsePercent(line, out found)) return;
+                        int mapped = basePercent + (span * found) / 100;
+                        int limit = basePercent + span - 1;
+                        if (mapped > limit) mapped = limit;
+                        if (mapped < highest) mapped = highest;
+                        highest = mapped;
+                        SetProgress(repairBar, repairLabel, mapped, stepText);
+                    });
+
                     AppendLog("[exit code " + code + "]");
                     AppendLog("");
+                    SetProgress(repairBar, repairLabel, basePercent + span, stepText);
                 }
+                SetProgress(repairBar, repairLabel, 100, Loc.T("repair.finished"));
                 SetStatus(Loc.T("repair.finished"));
             }
             finally
@@ -348,6 +456,57 @@ namespace Wmt
             try
             {
                 Process.Start("https://github.com/massgravel/microsoft-activation-scripts");
+                SetStatus(Loc.T("activate.done"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, Loc.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LaunchCtt()
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            DialogResult r = MessageBox.Show(Loc.T("ctt.confirm"), Loc.T("ctt.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (r != DialogResult.Yes) return;
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo(
+                    "powershell.exe",
+                    "-NoProfile -ExecutionPolicy Bypass -Command \"irm https://christitus.com/win | iex\"");
+                psi.UseShellExecute = true;
+                psi.WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                Process.Start(psi);
+                SetStatus(Loc.T("ctt.launched"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Loc.T("ctt.fail") + "\n\n" + ex.Message, Loc.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void OpenCttRepo()
+        {
+            try
+            {
+                Process.Start("https://github.com/christitustech/winutil");
+                SetStatus(Loc.T("activate.done"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, Loc.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void OpenProjectRepo()
+        {
+            try
+            {
+                Process.Start("https://github.com/agstchndra812/Windows-Multi-Tool");
                 SetStatus(Loc.T("activate.done"));
             }
             catch (Exception ex)
