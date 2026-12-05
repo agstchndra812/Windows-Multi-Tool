@@ -31,6 +31,8 @@ namespace Wmt
         public const string IconCleaner = "\uE74D";
         public const string IconInfo = "\uE946";
         public const string IconTools = "\uE713";
+        public const string IconOptimizer = "\uE9F5";
+        public const string IconSecurity = "\uE8D7";
         public const string IconChevron = "\uE76C";
 
         public static Color Blend(Color from, Color to, double amount)

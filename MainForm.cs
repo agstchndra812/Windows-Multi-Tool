@@ -18,6 +18,8 @@ namespace Wmt
         private const int ViewInfo = 4;
         private const int ViewTools = 5;
         private const int ViewCtt = 6;
+        private const int ViewOptimizer = 7;
+        private const int ViewSecurity = 8;
 
         private int currentView = ViewDash;
         private bool busy;
@@ -193,6 +195,8 @@ namespace Wmt
             AddNav(Loc.T("nav.cleaner"), Theme.IconCleaner, ViewCleaner);
             AddNav(Loc.T("nav.info"), Theme.IconInfo, ViewInfo);
             AddNav(Loc.T("nav.tools"), Theme.IconTools, ViewTools);
+            AddNav(Loc.T("nav.optimizer"), Theme.IconOptimizer, ViewOptimizer);
+            AddNav(Loc.T("nav.security"), Theme.IconSecurity, ViewSecurity);
         }
 
         private void AddNav(string text, string glyph, int view)
@@ -233,6 +237,8 @@ namespace Wmt
                 case ViewCleaner: page = BuildCleaner(); break;
                 case ViewInfo: page = BuildInfo(); break;
                 case ViewTools: page = BuildTools(); break;
+                case ViewOptimizer: page = BuildOptimizer(); break;
+                case ViewSecurity: page = BuildSecurity(); break;
                 default: page = BuildDashboard(); break;
             }
 

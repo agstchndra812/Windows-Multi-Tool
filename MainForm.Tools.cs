@@ -212,22 +212,6 @@ namespace Wmt
             Actions(disableUpdate).Controls.Add(disableUpdateButton);
             flow.Controls.Add(disableUpdate);
 
-            // Disable Microsoft Defender.
-            Panel disableDefender = Group(Loc.T("tools.disableDefender"), Loc.T("tools.disableDefenderDesc"), Theme.Red);
-            Button disableDefenderButton = Theme.Flat(Loc.T("tools.disableDefender"), Theme.Red);
-            disableDefenderButton.Width = 200;
-            disableDefenderButton.Click += delegate { DisableDefender(); };
-            Actions(disableDefender).Controls.Add(disableDefenderButton);
-            flow.Controls.Add(disableDefender);
-
-            // Clean RAM.
-            Panel cleanRam = Group(Loc.T("tools.cleanRam"), Loc.T("tools.cleanRamDesc"), Theme.Accent);
-            Button cleanRamButton = Theme.Flat(Loc.T("tools.cleanRam"), Theme.Accent);
-            cleanRamButton.Width = 160;
-            cleanRamButton.Click += delegate { CleanRam(); };
-            Actions(cleanRam).Controls.Add(cleanRamButton);
-            flow.Controls.Add(cleanRam);
-
             // Clear File Explorer history.
             Panel clearHistory = Group(Loc.T("tools.clearHistory"), Loc.T("tools.clearHistoryDesc"), Theme.Green);
             Button clearHistoryButton = Theme.Flat(Loc.T("tools.clearHistory"), Theme.Green);
@@ -919,6 +903,232 @@ namespace Wmt
                 }
             }
             catch { }
+        }
+
+        // ---- Optimizer category ----
+
+        private Control BuildOptimizer()
+        {
+            Panel body;
+            TableLayoutPanel page = Page(Loc.T("optimizer.title"), Loc.T("optimizer.sub"), out body);
+
+            FlowLayoutPanel flow = new FlowLayoutPanel();
+            flow.Dock = DockStyle.Fill;
+            flow.FlowDirection = FlowDirection.TopDown;
+            flow.WrapContents = false;
+            flow.AutoScroll = true;
+            flow.BackColor = Theme.Bg;
+            flow.Padding = new Padding(0, 6, 0, 0);
+
+            // Clean RAM.
+            Panel cleanRam = Group(Loc.T("tools.cleanRam"), Loc.T("tools.cleanRamDesc"), Theme.Accent);
+            Button cleanRamButton = Theme.Flat(Loc.T("tools.cleanRam"), Theme.Accent);
+            cleanRamButton.Width = 160;
+            cleanRamButton.Click += delegate { CleanRam(); };
+            Actions(cleanRam).Controls.Add(cleanRamButton);
+            flow.Controls.Add(cleanRam);
+
+            // Virtual RAM / pagefile.
+            Panel pagefile = Group(Loc.T("tools.pagefile"), Loc.T("tools.pagefileDesc"), Theme.Yellow);
+            pagefile.Height = 250;
+
+            TableLayoutPanel pagefileLayout = new TableLayoutPanel();
+            pagefileLayout.Dock = DockStyle.Fill;
+            pagefileLayout.ColumnCount = 1;
+            pagefileLayout.RowCount = 4;
+            pagefileLayout.BackColor = Theme.Panel;
+            pagefileLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            pagefileLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+            pagefileLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+            pagefileLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            FlowLayoutPanel modeRow = new FlowLayoutPanel();
+            modeRow.Dock = DockStyle.Fill;
+            modeRow.BackColor = Theme.Panel;
+            modeRow.WrapContents = false;
+
+            RadioButton radioAuto = new RadioButton();
+            radioAuto.Text = Loc.T("tools.pagefileAuto");
+            radioAuto.AutoSize = true;
+            radioAuto.Checked = true;
+            radioAuto.BackColor = Theme.Panel;
+            radioAuto.ForeColor = Theme.Text;
+            radioAuto.Font = Theme.Font(9.5f, false);
+            radioAuto.Margin = new Padding(0, 6, 14, 0);
+
+            RadioButton radioCustom = new RadioButton();
+            radioCustom.Text = Loc.T("tools.pagefileCustom");
+            radioCustom.AutoSize = true;
+            radioCustom.BackColor = Theme.Panel;
+            radioCustom.ForeColor = Theme.Text;
+            radioCustom.Font = Theme.Font(9.5f, false);
+            radioCustom.Margin = new Padding(0, 6, 0, 0);
+
+            FlowLayoutPanel customRow = new FlowLayoutPanel();
+            customRow.Dock = DockStyle.Fill;
+            customRow.BackColor = Theme.Panel;
+            customRow.WrapContents = true;
+            customRow.Enabled = false;
+
+            Label initialLabel = Theme.Label(Loc.T("tools.pagefileInitial"), 9f, false, Theme.Text);
+            initialLabel.AutoSize = true;
+            initialLabel.Margin = new Padding(0, 9, 8, 0);
+            NumericUpDown initial = MakeNum(512, 1, 1048576, 4, 8);
+            Label maxLabel = Theme.Label(Loc.T("tools.pagefileMax"), 9f, false, Theme.Text);
+            maxLabel.AutoSize = true;
+            maxLabel.Margin = new Padding(12, 9, 8, 0);
+            NumericUpDown max = MakeNum(1024, 1, 1048576, 4, 8);
+            Label mbLabel = Theme.Label("MB", 9f, false, Theme.Muted);
+            mbLabel.AutoSize = true;
+            mbLabel.Margin = new Padding(4, 9, 0, 0);
+
+            customRow.Controls.Add(initialLabel);
+            customRow.Controls.Add(initial);
+            customRow.Controls.Add(maxLabel);
+            customRow.Controls.Add(max);
+            customRow.Controls.Add(mbLabel);
+
+            radioAuto.CheckedChanged += delegate { customRow.Enabled = radioCustom.Checked; };
+            radioCustom.CheckedChanged += delegate { customRow.Enabled = radioCustom.Checked; };
+
+            modeRow.Controls.Add(radioAuto);
+            modeRow.Controls.Add(radioCustom);
+
+            Button applyPagefile = Theme.Flat(Loc.T("tools.pagefileApply"), Theme.Yellow);
+            applyPagefile.Width = 160;
+            applyPagefile.Height = 38;
+            applyPagefile.Margin = new Padding(0, 4, 0, 0);
+            applyPagefile.Click += delegate { ManagePagefile(radioCustom.Checked, (int)initial.Value, (int)max.Value); };
+
+            Label pagefileHint = Theme.Label(Loc.T("tools.pagefileHint"), 8.5f, false, Theme.Muted);
+            pagefileHint.Dock = DockStyle.Fill;
+            pagefileHint.TextAlign = ContentAlignment.TopLeft;
+
+            pagefileLayout.Controls.Add(modeRow, 0, 0);
+            pagefileLayout.Controls.Add(customRow, 0, 1);
+            pagefileLayout.Controls.Add(applyPagefile, 0, 2);
+            pagefileLayout.Controls.Add(pagefileHint, 0, 3);
+
+            Actions(pagefile).Controls.Add(pagefileLayout);
+            flow.Controls.Add(pagefile);
+
+            body.Controls.Add(flow);
+            Theme.AttachScroll(body, flow);
+            return page;
+        }
+
+        private static NumericUpDown MakeNum(int value, int min, int max, int paddingLeft, int marginRight)
+        {
+            NumericUpDown n = new NumericUpDown();
+            n.Minimum = min;
+            n.Maximum = max;
+            n.Value = value;
+            n.Width = 110;
+            n.Height = 32;
+            n.Font = Theme.Font(10f, false);
+            n.BackColor = Theme.PanelHover;
+            n.ForeColor = Theme.Text;
+            n.BorderStyle = BorderStyle.FixedSingle;
+            n.Margin = new Padding(paddingLeft, 4, marginRight, 4);
+            return n;
+        }
+
+        // ---- Virtual RAM / pagefile ----
+
+        private const string MemoryManagementKey = @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+
+        private async Task ManagePagefile(bool custom, int initialMB, int maxMB)
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (custom && maxMB < initialMB)
+            {
+                MessageBox.Show(Loc.T("tools.pagefileBad"), Loc.T("tools.pagefile"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string modeText = custom ? (initialMB + " / " + maxMB + " MB") : Loc.T("tools.pagefileAuto");
+            string confirm = Loc.F("tools.pagefileConfirm", modeText);
+            if (MessageBox.Show(confirm, Loc.T("tools.pagefile"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.pagefile"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.pagefile"));
+                bool ok = await Task.Run((Func<bool>)delegate { return SetPagefileRegistry(custom, initialMB, maxMB); });
+                string msg = ok ? Loc.T("tools.pagefileOk") : Loc.T("tools.pagefileFail");
+                SetProgress(toolsBar, toolsLabel, ok ? 100 : 0, msg);
+                SetStatus(msg);
+                MessageBox.Show(msg, Loc.T("tools.pagefile"), MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.pagefileFail"));
+                SetStatus(Loc.T("tools.pagefileFail"));
+                MessageBox.Show(Loc.T("tools.pagefileFail") + "\n\n" + ex.Message, Loc.T("tools.pagefile"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private static bool SetPagefileRegistry(bool custom, int initialMB, int maxMB)
+        {
+            try
+            {
+                string drive = Environment.GetEnvironmentVariable("SystemDrive");
+                if (string.IsNullOrEmpty(drive)) drive = "C:";
+                string pfPath = drive + @"\pagefile.sys";
+
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(MemoryManagementKey, true))
+                {
+                    if (key == null) return false;
+                    if (!custom)
+                    {
+                        key.SetValue("AutomaticManagedPagefile", 1, RegistryValueKind.DWord);
+                    }
+                    else
+                    {
+                        key.SetValue("AutomaticManagedPagefile", 0, RegistryValueKind.DWord);
+                        key.SetValue("PagingFiles", new string[] { pfPath + " " + initialMB + " " + maxMB }, RegistryValueKind.MultiString);
+                    }
+                }
+                return true;
+            }
+            catch { return false; }
+        }
+
+        // ---- Security category ----
+
+        private Control BuildSecurity()
+        {
+            Panel body;
+            TableLayoutPanel page = Page(Loc.T("security.title"), Loc.T("security.sub"), out body);
+
+            FlowLayoutPanel flow = new FlowLayoutPanel();
+            flow.Dock = DockStyle.Fill;
+            flow.FlowDirection = FlowDirection.TopDown;
+            flow.WrapContents = false;
+            flow.AutoScroll = true;
+            flow.BackColor = Theme.Bg;
+            flow.Padding = new Padding(0, 6, 0, 0);
+
+            // Disable Microsoft Defender.
+            Panel disableDefender = Group(Loc.T("tools.disableDefender"), Loc.T("tools.disableDefenderDesc"), Theme.Red);
+            Button disableDefenderButton = Theme.Flat(Loc.T("tools.disableDefender"), Theme.Red);
+            disableDefenderButton.Width = 200;
+            disableDefenderButton.Click += delegate { DisableDefender(); };
+            Actions(disableDefender).Controls.Add(disableDefenderButton);
+            flow.Controls.Add(disableDefender);
+
+            body.Controls.Add(flow);
+            Theme.AttachScroll(body, flow);
+            return page;
         }
     }
 }

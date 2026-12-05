@@ -106,7 +106,7 @@ namespace Wmt
             actions.Controls.Add(github);
 
             flow.Controls.Add(intro);
-            flow.Controls.Add(Callout(Loc.T("activate.note"), Theme.Yellow, 132));
+            flow.Controls.Add(Callout(Loc.T("activate.note"), Theme.Yellow, 152));
             flow.Controls.Add(source);
             flow.Controls.Add(link);
             flow.Controls.Add(actions);

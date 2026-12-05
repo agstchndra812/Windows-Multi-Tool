@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.5", "Versi 1.5");
+            A("app.version", "Version 1.6", "Versi 1.6");
             A("app.repo", "Visit Repository", "Kunjungi Repositori");
             A("app.admin", "Administrator", "Administrator");
 
@@ -30,6 +30,8 @@ namespace Wmt
             A("nav.cleaner", "Windows Cleaner", "Pembersih Windows");
             A("nav.info", "System Information", "Informasi Sistem");
             A("nav.tools", "System Tools", "Alat Sistem");
+A("nav.optimizer", "Optimizer", "Optimizer");
+A("nav.security", "Security", "Keamanan");
             A("nav.lang", "Bahasa Indonesia", "English");
             A("nav.exit", "Exit", "Keluar");
 
@@ -75,10 +77,10 @@ namespace Wmt
             A("activate.title", "Activate Windows", "Aktivasi Windows");
             A("activate.sub", "Launch Microsoft Activation Scripts from get.activated.win in a separate window.", "Jalankan Microsoft Activation Scripts dari get.activated.win di jendela terpisah.");
             A("activate.body", "This launches Microsoft Activation Scripts (MAS), the open-source launcher at get.activated.win, in a new PowerShell window. The app only starts the script; every activation choice is made inside MAS.", "Ini menjalankan Microsoft Activation Scripts (MAS), launcher open-source di get.activated.win, dalam jendela PowerShell baru. Aplikasi hanya menjalankan skripnya; semua pilihan aktivasi dilakukan di dalam MAS.");
-            A("activate.note", "MAS needs administrator rights and may show a UAC prompt. Review every option before applying changes. Use at your own risk.", "MAS membutuhkan hak administrator dan mungkin menampilkan prompt UAC. Periksa setiap opsi sebelum menerapkan perubahan. Gunakan dengan risiko Anda sendiri.");
+            A("activate.note", "Turn off Windows Defender real-time protection first (Windows Security > Virus & threat protection > Manage settings > Real-time protection = Off); Microsoft Activation Scripts is often blocked or quarantined otherwise. MAS needs administrator rights and may show a UAC prompt. Review every option before applying changes. Use at your own risk.", "Matikan proteksi real-time Windows Defender dulu (Keamanan Windows > Proteksi virus & ancaman > Kelola pengaturan > Proteksi real-time = Off); Microsoft Activation Scripts sering diblokir atau dikarantina. MAS membutuhkan hak administrator dan mungkin menampilkan prompt UAC. Periksa setiap opsi sebelum menerapkan perubahan. Gunakan dengan risiko Anda sendiri.");
             A("activate.run", "Run Activation", "Jalankan Aktivasi");
             A("activate.github", "Open GitHub", "Buka GitHub");
-            A("activate.confirm", "This downloads and runs Microsoft Activation Scripts from get.activated.win in a new PowerShell window.\n\nContinue?", "Ini akan mengunduh dan menjalankan Microsoft Activation Scripts dari get.activated.win di jendela PowerShell baru.\n\nLanjutkan?");
+            A("activate.confirm", "Turn off Windows Defender real-time protection first or Microsoft Activation Scripts may be blocked.\n\nThis downloads and runs Microsoft Activation Scripts from get.activated.win in a new PowerShell window.\n\nContinue?", "Matikan proteksi real-time Windows Defender dulu atau Microsoft Activation Scripts bisa diblokir.\n\nIni akan mengunduh dan menjalankan Microsoft Activation Scripts dari get.activated.win di jendela PowerShell baru.\n\nLanjutkan?");
             A("activate.launched", "Microsoft Activation Scripts is starting in PowerShell...", "Microsoft Activation Scripts sedang dijalankan di PowerShell...");
             A("activate.fail", "Failed to launch Microsoft Activation Scripts.", "Gagal menjalankan Microsoft Activation Scripts.");
             A("activate.done", "Browser opened.", "Browser dibuka.");
@@ -259,6 +261,24 @@ A("tools.pauseHint", "Tip: pick a day or use a preset. Updates resume automatica
             A("tools.clearHistoryDesc", "Clear recent items, jump lists, and typed paths.", "Bersihkan item terbaru, jump list, dan path yang diketik.");
             A("tools.clearHistoryOk", "File Explorer history cleared.", "Riwayat File Explorer dihapus.");
             A("tools.clearHistoryFail", "Could not clear File Explorer history.", "Tidak bisa menghapus riwayat File Explorer.");
+
+A("optimizer.title", "Optimizer", "Optimizer");
+A("optimizer.sub", "Clean memory and tune virtual RAM / pagefile.", "Bersihkan memori dan atur virtual RAM / pagefile.");
+A("security.title", "Security", "Keamanan");
+A("security.sub", "Control Windows security protections.", "Kelola proteksi keamanan Windows.");
+
+A("tools.pagefile", "Virtual RAM (Pagefile)", "Virtual RAM (Pagefile)");
+A("tools.pagefileDesc", "Let Windows manage the pagefile, or set a custom initial and maximum size in MB.", "Biarkan Windows mengelola pagefile, atau atur ukuran awal dan maksimum kustom dalam MB.");
+A("tools.pagefileAuto", "Automatic (Windows managed)", "Otomatis (dikelola Windows)");
+A("tools.pagefileCustom", "Custom size", "Ukuran kustom");
+A("tools.pagefileInitial", "Initial size (MB)", "Ukuran awal (MB)");
+A("tools.pagefileMax", "Maximum size (MB)", "Ukuran maksimum (MB)");
+A("tools.pagefileApply", "Apply pagefile", "Terapkan pagefile");
+A("tools.pagefileHint", "Changes require a restart. Custom maximum must be greater than or equal to initial.", "Perubahan butuh restart. Maksimum kustom harus lebih besar atau sama dengan awal.");
+A("tools.pagefileConfirm", "Apply pagefile setting ({0})?\n\nA restart is required for changes to take effect.", "Terapkan pengaturan pagefile ({0})?\n\nPerlu restart agar perubahan berlaku.");
+A("tools.pagefileOk", "Pagefile setting applied. Restart your PC for it to take effect.", "Pengaturan pagefile diterapkan. Restart PC agar berlaku.");
+A("tools.pagefileFail", "Could not change pagefile settings. Run as administrator.", "Tidak bisa mengubah pengaturan pagefile. Jalankan sebagai administrator.");
+A("tools.pagefileBad", "Maximum size must be greater than or equal to initial size.", "Ukuran maksimum harus lebih besar atau sama dengan ukuran awal.");
         }
 
         public static string T(string key)

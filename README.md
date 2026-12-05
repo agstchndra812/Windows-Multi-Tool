@@ -22,7 +22,7 @@ Windows Multi Tool is designed for users who want a clear, guided way to perform
 - **Cancel and one-at-a-time** — long-running tasks can be cancelled, and other actions stay locked until the current task ends.
 - **Optional debloat** — launch Chris Titus Tech's WinUtil directly from the sidebar.
 - **Optional activation** — launch Microsoft Activation Scripts from the sidebar when needed.
-- **Practical utilities** - firmware restart, icon cache reset, pause or disable Windows Update (until a chosen date), disable Defender, clean RAM, clear File Explorer history, and shutdown timer are available in the same app.
+- **Practical utilities** - firmware restart, icon cache reset, pause or disable Windows Update (until a chosen date), clear File Explorer history, and shutdown timer.\n- **Optimizer** - clean RAM and manage virtual RAM / pagefile (Windows automatic, or custom initial + maximum size).\n- **Security** - disable Microsoft Defender (real-time, cloud, behavior) on your own machine.
 
 This repository contains the C# source code, WinForms interface, build script, application icon, and documentation needed to build the executable.
 
