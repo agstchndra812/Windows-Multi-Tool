@@ -472,8 +472,8 @@ namespace Wmt
             Glyph = glyph;
             Active = active;
             Width = 200;
-            Height = 40;
-            Margin = new Padding(0, 2, 0, 0);
+            Height = 34;
+            Margin = new Padding(0, 1, 0, 0);
             Cursor = Cursors.Hand;
             TabStop = false;
             Font = Theme.Font(9.75f, active);

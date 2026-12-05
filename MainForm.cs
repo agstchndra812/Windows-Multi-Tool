@@ -71,9 +71,9 @@ namespace Wmt
             sideLayout.ColumnCount = 1;
             sideLayout.RowCount = 3;
             sideLayout.BackColor = Theme.Side;
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 174));
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 150));
             sideLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
 
             BrandCard brand = new BrandCard(delegate { OpenProjectRepo(); });
             brand.Dock = DockStyle.Fill;
@@ -83,9 +83,9 @@ namespace Wmt
             navList.Dock = DockStyle.Fill;
             navList.FlowDirection = FlowDirection.TopDown;
             navList.WrapContents = false;
-            navList.AutoScroll = true;
+            navList.AutoScroll = false;
             navList.BackColor = Theme.Side;
-            navList.Padding = new Padding(0, 8, 0, 0);
+            navList.Padding = new Padding(0, 4, 0, 0);
 
             Panel footer = new Panel();
             footer.Dock = DockStyle.Fill;
@@ -182,7 +182,6 @@ namespace Wmt
             ResumeLayout();
 
             RebuildNav();
-            Theme.AttachScroll(sideLayout, navList);
         }
 
         private void RebuildNav()
