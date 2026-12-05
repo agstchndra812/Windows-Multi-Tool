@@ -769,7 +769,7 @@ namespace Wmt
             this.accent = accent;
             this.glyph = glyph;
             Width = 344;
-            Height = 106;
+            Height = 96;
             Margin = new Padding(0, 0, 14, 6);
             Cursor = Cursors.Hand;
             TabStop = false;
@@ -825,9 +825,9 @@ namespace Wmt
                 }
             }
 
-            using (Font bold = Theme.Font(11.75f, true))
+            using (Font bold = Theme.Font(10.5f, true))
             {
-                TextRenderer.DrawText(g, title, bold, new Rectangle(80, 22, Width - 108, 24), Theme.Text,
+                TextRenderer.DrawText(g, title, bold, new Rectangle(78, 22, Width - 104, 22), Theme.Text,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
             using (Font body = Theme.Font(8.75f, false))
