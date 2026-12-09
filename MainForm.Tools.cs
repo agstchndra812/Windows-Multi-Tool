@@ -139,7 +139,7 @@ namespace Wmt
             until.ShowUpDown = false; // calendar dropdown is easier for most users
             until.Dock = DockStyle.Fill;
             until.MinDate = DateTime.Today;
-            until.MaxDate = DateTime.Today.AddYears(10);
+            until.MaxDate = DateTime.MaxValue; // no upper limit: any future date can be paused until
             until.Value = DateTime.Today.AddDays(7);
             until.Font = Theme.Font(10f, false);
             until.Margin = new Padding(0, 5, 0, 5);
@@ -204,12 +204,26 @@ namespace Wmt
             Actions(pauseUpdate).Controls.Add(pauseLayout);
             flow.Controls.Add(pauseUpdate);
 
-            // Disable Windows Update.
+            // Disable / enable Windows Update.
             Panel disableUpdate = Group(Loc.T("tools.disableUpdate"), Loc.T("tools.disableUpdateDesc"), Theme.Red);
+            disableUpdate.Height = 200;
+            FlowLayoutPanel disableActions = new FlowLayoutPanel();
+            disableActions.Dock = DockStyle.Fill;
+            disableActions.BackColor = Theme.Panel;
+            disableActions.WrapContents = true;
+            disableActions.Padding = new Padding(0, 6, 0, 0);
+
             Button disableUpdateButton = Theme.Flat(Loc.T("tools.disableUpdate"), Theme.Red);
             disableUpdateButton.Width = 220;
             disableUpdateButton.Click += delegate { DisableWindowsUpdate(); };
-            Actions(disableUpdate).Controls.Add(disableUpdateButton);
+
+            Button enableUpdateButton = Theme.Flat(Loc.T("tools.enableUpdate"), Theme.Green);
+            enableUpdateButton.Width = 220;
+            enableUpdateButton.Click += delegate { EnableWindowsUpdate(); };
+
+            disableActions.Controls.Add(disableUpdateButton);
+            disableActions.Controls.Add(enableUpdateButton);
+            Actions(disableUpdate).Controls.Add(disableActions);
             flow.Controls.Add(disableUpdate);
 
             // Clear File Explorer history.
@@ -649,6 +663,64 @@ namespace Wmt
                 SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.disableUpdateFail"));
                 SetStatus(Loc.T("tools.disableUpdateFail"));
                 MessageBox.Show(Loc.T("tools.disableUpdateFail") + "\n\n" + ex.Message, Loc.T("tools.disableUpdate"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private async Task EnableWindowsUpdate()
+        {
+            if (busy)
+            {
+                MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (MessageBox.Show(Loc.T("tools.enableUpdateConfirm"), Loc.T("tools.enableUpdate"), MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes) return;
+
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.enableUpdate"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.enableUpdate"));
+
+                // Re-enable the Windows Update services.
+                int configCode = await Runner.RunAsync("sc.exe", "config wuauserv start= demand", null);
+                await Runner.RunAsync("sc.exe", "config WaaSMedicSvc start= demand", null);
+                await Runner.RunAsync("sc.exe", "config UsoSvc start= demand", null);
+                await Runner.RunAsync("sc.exe", "start wuauserv", null);
+                await Runner.RunAsync("sc.exe", "start WaaSMedicSvc", null);
+                await Runner.RunAsync("sc.exe", "start UsoSvc", null);
+
+                // Clear the NoAutoUpdate policy so Windows Update can download and install again.
+                try
+                {
+                    const string policyPath = @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU";
+                    using (RegistryKey key = Registry.LocalMachine.OpenSubKey(policyPath, true))
+                    {
+                        if (key != null)
+                        {
+                            try { key.DeleteValue("NoAutoUpdate", false); } catch { }
+                        }
+                    }
+                }
+                catch { }
+
+                // Clear any pending pause so updates can resume.
+                ClearPauseRegistry();
+
+                bool ok = configCode == 0;
+                string msg = ok ? Loc.T("tools.enableUpdateOk") : Loc.T("tools.enableUpdateFail");
+                SetProgress(toolsBar, toolsLabel, ok ? 100 : 0, msg);
+                SetStatus(msg);
+                MessageBox.Show(msg, Loc.T("tools.enableUpdate"), MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                SetProgress(toolsBar, toolsLabel, 0, Loc.T("tools.enableUpdateFail"));
+                SetStatus(Loc.T("tools.enableUpdateFail"));
+                MessageBox.Show(Loc.T("tools.enableUpdateFail") + "\n\n" + ex.Message, Loc.T("tools.enableUpdate"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {

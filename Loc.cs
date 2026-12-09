@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.6", "Versi 1.6");
+            A("app.version", "Version 1.7", "Versi 1.7");
             A("app.repo", "Visit Repository", "Kunjungi Repositori");
             A("app.admin", "Administrator", "Administrator");
 
@@ -245,6 +245,11 @@ A("tools.pauseHint", "Tip: pick a day or use a preset. Updates resume automatica
             A("tools.disableUpdateConfirm", "Disable Windows Update?\n\nYour PC will no longer download or install security updates. Continue?", "Nonaktifkan Windows Update?\n\nPC Anda tidak akan lagi mengunduh atau memasang update keamanan. Lanjutkan?");
             A("tools.disableUpdateOk", "Windows Update service stopped and disabled.", "Layanan Windows Update dihentikan dan dinonaktifkan.");
             A("tools.disableUpdateFail", "Could not disable Windows Update. Run as administrator.", "Tidak bisa menonaktifkan Windows Update. Jalankan sebagai administrator.");
+            A("tools.enableUpdate", "Enable Windows Update", "Aktifkan Windows Update");
+            A("tools.enableUpdateDesc", "Turn the Windows Update service back on so updates can download and install again.", "Aktifkan kembali layanan Windows Update agar update dapat diunduh dan dipasang lagi.");
+            A("tools.enableUpdateConfirm", "Enable Windows Update?\n\nUpdates will download and install again. Continue?", "Aktifkan Windows Update?\n\nUpdate akan kembali diunduh dan dipasang. Lanjutkan?");
+            A("tools.enableUpdateOk", "Windows Update service enabled.", "Layanan Windows Update diaktifkan.");
+            A("tools.enableUpdateFail", "Could not enable Windows Update. Run as administrator.", "Tidak bisa mengaktifkan Windows Update. Jalankan sebagai administrator.");
 
             A("tools.disableDefender", "Disable Defender", "Nonaktifkan Defender");
             A("tools.disableDefenderDesc", "Turn off Microsoft Defender real-time protection, cloud protection, and tamper protection.", "Matikan proteksi real-time, proteksi cloud, dan tamper protection Microsoft Defender.");
