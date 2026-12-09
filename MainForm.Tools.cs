@@ -107,19 +107,18 @@ namespace Wmt
 
             // Pause Windows Update until a chosen date.
             Panel pauseUpdate = Group(Loc.T("tools.pauseUpdate"), Loc.T("tools.pauseUpdateDesc"), Theme.Yellow);
-            pauseUpdate.Height = 276;
+            pauseUpdate.Height = 220;
 
             TableLayoutPanel pauseLayout = new TableLayoutPanel();
             pauseLayout.Dock = DockStyle.Fill;
             pauseLayout.ColumnCount = 1;
-            pauseLayout.RowCount = 4;
+            pauseLayout.RowCount = 3;
             pauseLayout.BackColor = Theme.Panel;
             pauseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));   // pause until + picker
-            pauseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));   // quick presets
             pauseLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));   // actions
             pauseLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));   // hint
 
-            // Row 0: clear label + friendly calendar picker (click to pick day/month/year).
+            // Row 0: clear label + friendly calendar picker (click to pick day/month/year). Manual date only.
             TableLayoutPanel pauseDateRow = new TableLayoutPanel();
             pauseDateRow.Dock = DockStyle.Fill;
             pauseDateRow.ColumnCount = 2;
@@ -136,7 +135,7 @@ namespace Wmt
             until.Format = DateTimePickerFormat.Custom;
             until.CustomFormat = "dddd, dd MMMM yyyy";
             until.ShowCheckBox = false;
-            until.ShowUpDown = false; // calendar dropdown is easier for most users
+            until.ShowUpDown = false; // calendar dropdown for manual date selection
             until.Dock = DockStyle.Fill;
             until.MinDate = DateTime.Today;
             until.MaxDate = DateTime.MaxValue; // no upper limit: any future date can be paused until
@@ -144,32 +143,7 @@ namespace Wmt
             until.Font = Theme.Font(10f, false);
             until.Margin = new Padding(0, 5, 0, 5);
 
-            // Row 1: one-click presets.
-            FlowLayoutPanel presetRow = new FlowLayoutPanel();
-            presetRow.Dock = DockStyle.Fill;
-            presetRow.BackColor = Theme.Panel;
-            presetRow.WrapContents = true;
-            presetRow.Padding = new Padding(0, 4, 0, 0);
-
-            Button p1w = Theme.Flat(Loc.T("tools.pause1w"), Theme.Accent2);
-            p1w.Width = 92; p1w.Height = 30; p1w.Margin = new Padding(0, 0, 6, 0);
-            p1w.Click += delegate { until.Value = DateTime.Today.AddDays(7); };
-            Button p1m = Theme.Flat(Loc.T("tools.pause1m"), Theme.Accent2);
-            p1m.Width = 92; p1m.Height = 30; p1m.Margin = new Padding(0, 0, 6, 0);
-            p1m.Click += delegate { until.Value = DateTime.Today.AddMonths(1); };
-            Button p3m = Theme.Flat(Loc.T("tools.pause3m"), Theme.Accent2);
-            p3m.Width = 92; p3m.Height = 30; p3m.Margin = new Padding(0, 0, 6, 0);
-            p3m.Click += delegate { until.Value = DateTime.Today.AddMonths(3); };
-            Button p1y = Theme.Flat(Loc.T("tools.pause1y"), Theme.Accent2);
-            p1y.Width = 92; p1y.Height = 30; p1y.Margin = new Padding(0, 0, 0, 0);
-            p1y.Click += delegate { until.Value = DateTime.Today.AddYears(1); };
-
-            presetRow.Controls.Add(p1w);
-            presetRow.Controls.Add(p1m);
-            presetRow.Controls.Add(p3m);
-            presetRow.Controls.Add(p1y);
-
-            // Row 2: main actions.
+            // Row 1: main actions.
             FlowLayoutPanel pauseButtons = new FlowLayoutPanel();
             pauseButtons.Dock = DockStyle.Fill;
             pauseButtons.BackColor = Theme.Panel;
@@ -189,7 +163,7 @@ namespace Wmt
             pauseButtons.Controls.Add(pauseApply);
             pauseButtons.Controls.Add(pauseResume);
 
-            // Row 3: plain-language hint.
+            // Row 2: plain-language hint.
             Label pauseHint = Theme.Label(Loc.T("tools.pauseHint"), 8.5f, false, Theme.Muted);
             pauseHint.Dock = DockStyle.Fill;
             pauseHint.TextAlign = ContentAlignment.TopLeft;
@@ -198,9 +172,8 @@ namespace Wmt
             pauseDateRow.Controls.Add(pauseLabel, 0, 0);
             pauseDateRow.Controls.Add(until, 1, 0);
             pauseLayout.Controls.Add(pauseDateRow, 0, 0);
-            pauseLayout.Controls.Add(presetRow, 0, 1);
-            pauseLayout.Controls.Add(pauseButtons, 0, 2);
-            pauseLayout.Controls.Add(pauseHint, 0, 3);
+            pauseLayout.Controls.Add(pauseButtons, 0, 1);
+            pauseLayout.Controls.Add(pauseHint, 0, 2);
             Actions(pauseUpdate).Controls.Add(pauseLayout);
             flow.Controls.Add(pauseUpdate);
 
@@ -1060,6 +1033,26 @@ namespace Wmt
             customRow.Controls.Add(max);
             customRow.Controls.Add(mbLabel);
 
+            // Load current pagefile settings so the UI reflects real state.
+            bool currentAuto;
+            int currentInit;
+            int currentMax;
+            ReadPagefileSetting(out currentAuto, out currentInit, out currentMax);
+            if (currentAuto)
+            {
+                radioAuto.Checked = true;
+                radioCustom.Checked = false;
+                customRow.Enabled = false;
+            }
+            else
+            {
+                radioAuto.Checked = false;
+                radioCustom.Checked = true;
+                customRow.Enabled = true;
+                initial.Value = Math.Max(initial.Minimum, Math.Min(initial.Maximum, currentInit));
+                max.Value = Math.Max(max.Minimum, Math.Min(max.Maximum, currentMax));
+            }
+
             radioAuto.CheckedChanged += delegate { customRow.Enabled = radioCustom.Checked; };
             radioCustom.CheckedChanged += delegate { customRow.Enabled = radioCustom.Checked; };
 
@@ -1108,6 +1101,75 @@ namespace Wmt
         // ---- Virtual RAM / pagefile ----
 
         private const string MemoryManagementKey = @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+
+        private static void ReadPagefileSetting(out bool auto, out int initialMB, out int maxMB)
+        {
+            auto = true;
+            initialMB = 4096;
+            maxMB = 4096;
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(MemoryManagementKey, false))
+                {
+                    if (key == null) return;
+                    object managedValue = key.GetValue("AutomaticManagedPagefile");
+                    bool managed = managedValue != null && Convert.ToInt32(managedValue) != 0;
+
+                    string[] pagingFiles = key.GetValue("PagingFiles") as string[];
+                    int parsedInit = 0;
+                    int parsedMax = 0;
+                    bool hasCustomSize = false;
+                    if (pagingFiles != null)
+                    {
+                        for (int i = 0; i < pagingFiles.Length; i++)
+                        {
+                            string line = (pagingFiles[i] ?? string.Empty).Trim();
+                            if (line.Length == 0) continue;
+                            // Format: "C:\pagefile.sys 1024 4096" or "C:\pagefile.sys 0 0"
+                            int firstSpace = line.IndexOf(' ');
+                            if (firstSpace < 0) continue;
+                            string rest = line.Substring(firstSpace + 1).Trim();
+                            string[] parts = rest.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                            if (parts.Length >= 2)
+                            {
+                                int initVal;
+                                int maxVal;
+                                if (int.TryParse(parts[0], out initVal) && int.TryParse(parts[1], out maxVal))
+                                {
+                                    if (initVal > 0 || maxVal > 0)
+                                    {
+                                        parsedInit = initVal;
+                                        parsedMax = maxVal;
+                                        hasCustomSize = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (hasCustomSize)
+                    {
+                        // If custom sizes are set, show custom mode even if the managed flag is inconsistent.
+                        auto = managed && !hasCustomSize;
+                        if (!managed) auto = false;
+                        // Explicit rule: managed flag wins as "auto" only when no explicit custom sizes exist.
+                        if (managed && !hasCustomSize) auto = true;
+                        if (!managed && hasCustomSize) auto = false;
+                        // Simpler: custom sizes present => custom unless managed is true but sizes exist (contradictory) -> prefer showing custom sizes.
+                        auto = false;
+                        initialMB = Math.Max(16, parsedInit);
+                        maxMB = Math.Max(initialMB, parsedMax);
+                        return;
+                    }
+
+                    // No explicit custom sizes found.
+                    auto = true;
+                    // Keep defaults; if managed flag is 0 but sizes are 0 0, it's effectively system-managed.
+                }
+            }
+            catch { }
+        }
 
         private async Task ManagePagefile(bool custom, int initialMB, int maxMB)
         {
