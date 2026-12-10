@@ -19,6 +19,12 @@ namespace Wmt
         private const int ViewTools = 5;
         private const int ViewCtt = 6;
         private const int ViewOptimizer = 7;
+        private const int ViewStartup = 8;
+        private const int ViewNetwork = 9;
+        private const int ViewProcesses = 10;
+        private const int ViewHosts = 11;
+        private const int ViewEnvVars = 12;
+        private const int ViewTelemetry = 13;
 
         private int currentView = ViewDash;
         private bool busy;
@@ -228,6 +234,12 @@ namespace Wmt
             AddNav(Loc.T("nav.info"), Theme.IconInfo, ViewInfo);
             AddNav(Loc.T("nav.tools"), Theme.IconTools, ViewTools);
             AddNav(Loc.T("nav.optimizer"), Theme.IconOptimizer, ViewOptimizer);
+            AddNav(Loc.T("nav.startup"), Theme.IconStartup, ViewStartup);
+            AddNav(Loc.T("nav.network"), Theme.IconNetwork, ViewNetwork);
+            AddNav(Loc.T("nav.processes"), Theme.IconProcesses, ViewProcesses);
+            AddNav(Loc.T("nav.hosts"), Theme.IconHosts, ViewHosts);
+            AddNav(Loc.T("nav.envvars"), Theme.IconEnvVars, ViewEnvVars);
+            AddNav(Loc.T("nav.telemetry"), Theme.IconTelemetry, ViewTelemetry);
         }
 
         private void AddNav(string text, string glyph, int view)
@@ -269,6 +281,12 @@ namespace Wmt
                 case ViewInfo: page = BuildInfo(); break;
                 case ViewTools: page = BuildTools(); break;
                 case ViewOptimizer: page = BuildOptimizer(); break;
+                case ViewStartup: page = BuildStartup(); break;
+                case ViewNetwork: page = BuildNetwork(); break;
+                case ViewProcesses: page = BuildProcesses(); break;
+                case ViewHosts: page = BuildHosts(); break;
+                case ViewEnvVars: page = BuildEnvVars(); break;
+                case ViewTelemetry: page = BuildTelemetry(); break;
                 default: page = BuildDashboard(); break;
             }
 

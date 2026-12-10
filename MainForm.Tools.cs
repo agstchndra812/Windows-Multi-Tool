@@ -207,6 +207,30 @@ namespace Wmt
             Actions(clearHistory).Controls.Add(clearHistoryButton);
             flow.Controls.Add(clearHistory);
 
+            // Flush DNS cache.
+            Panel flushDns = Group(Loc.T("tools.flushDns"), Loc.T("tools.flushDnsDesc"), Theme.Accent);
+            Button flushDnsButton = Theme.Flat(Loc.T("tools.flushDns"), Theme.Accent);
+            flushDnsButton.Width = 200;
+            flushDnsButton.Click += delegate { FlushDns(); };
+            Actions(flushDns).Controls.Add(flushDnsButton);
+            flow.Controls.Add(flushDns);
+
+            // Empty Recycle Bin.
+            Panel emptyBin = Group(Loc.T("tools.emptyBin"), Loc.T("tools.emptyBinDesc"), Theme.Red);
+            Button emptyBinButton = Theme.Flat(Loc.T("tools.emptyBin"), Theme.Red);
+            emptyBinButton.Width = 200;
+            emptyBinButton.Click += delegate { EmptyRecycleBin(); };
+            Actions(emptyBin).Controls.Add(emptyBinButton);
+            flow.Controls.Add(emptyBin);
+
+            // Browser cache cleaner.
+            Panel browserCache = Group(Loc.T("tools.browserCache"), Loc.T("tools.browserCacheDesc"), Theme.Green);
+            Button browserCacheButton = Theme.Flat(Loc.T("tools.browserCache"), Theme.Green);
+            browserCacheButton.Width = 240;
+            browserCacheButton.Click += delegate { ClearBrowserCache(); };
+            Actions(browserCache).Controls.Add(browserCacheButton);
+            flow.Controls.Add(browserCache);
+
             body.Controls.Add(flow);
             Theme.MakeResponsive(flow, 860);
             Theme.AttachScroll(body, flow);
@@ -1130,6 +1154,124 @@ namespace Wmt
                 return true;
             }
             catch { return false; }
+        }
+
+        // ---- Flush DNS ----
+
+        private async Task FlushDns()
+        {
+            if (busy) { MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.flushDns"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.flushDns"));
+                int code = await Runner.RunAsync("ipconfig.exe", "/flushdns", null);
+                string msg = code == 0 ? Loc.T("tools.flushDnsOk") : Loc.T("tools.flushDnsFail");
+                SetProgress(toolsBar, toolsLabel, code == 0 ? 100 : 0, msg);
+                SetStatus(msg);
+                MessageBox.Show(msg, Loc.T("tools.flushDns"), MessageBoxButtons.OK, code == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            finally { SetBusy(false); }
+        }
+
+        // ---- Empty Recycle Bin ----
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern uint SHEmptyRecycleBin(IntPtr hwnd, string pszRootPath, uint dwFlags);
+
+        private async Task EmptyRecycleBin()
+        {
+            if (busy) { MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (MessageBox.Show(Loc.T("tools.emptyBinConfirm"), Loc.T("tools.emptyBin"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            SetBusy(true);
+            try
+            {
+                SetStatus(Loc.T("tools.emptyBin"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.emptyBin"));
+                uint result = await Task.Run((Func<uint>)delegate { return SHEmptyRecycleBin(IntPtr.Zero, null, 0x00000001 | 0x00000002); });
+                bool ok = result == 0 || result == 0x80070057; // S_OK or already empty
+                string msg = ok ? Loc.T("tools.emptyBinOk") : Loc.T("tools.emptyBinFail");
+                SetProgress(toolsBar, toolsLabel, ok ? 100 : 0, msg);
+                SetStatus(msg);
+                MessageBox.Show(msg, Loc.T("tools.emptyBin"), MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            finally { SetBusy(false); }
+        }
+
+        // ---- Browser Cache Cleaner ----
+
+        private async Task ClearBrowserCache()
+        {
+            if (busy) { MessageBox.Show(Loc.T("tools.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (MessageBox.Show(Loc.T("tools.browserCacheConfirm"), Loc.T("tools.browserCache"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            SetBusy(true);
+            CancellationTokenSource source = BeginCancel();
+            try
+            {
+                SetStatus(Loc.T("tools.browserCache"));
+                SetProgressMarquee(toolsBar, toolsLabel, Loc.T("tools.browserCache"));
+                long deleted = await Task.Run((Func<long>)delegate { return DoBrowserCacheClean(); });
+                string msg = deleted > 0 ? Loc.T("tools.browserCacheOk") : Loc.T("tools.browserCacheNone");
+                SetProgress(toolsBar, toolsLabel, 100, msg);
+                SetStatus(msg);
+                MessageBox.Show(msg, Loc.T("tools.browserCache"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            finally { EndCancel(source); SetBusy(false); }
+        }
+
+        private static long DoBrowserCacheClean()
+        {
+            long count = 0;
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string[] paths = new string[]
+            {
+                // Chrome
+                Path.Combine(local, "Google", "Chrome", "User Data", "Default", "Cache"),
+                Path.Combine(local, "Google", "Chrome", "User Data", "Default", "Code Cache"),
+                Path.Combine(local, "Google", "Chrome", "User Data", "Default", "GPUCache"),
+                // Edge
+                Path.Combine(local, "Microsoft", "Edge", "User Data", "Default", "Cache"),
+                Path.Combine(local, "Microsoft", "Edge", "User Data", "Default", "Code Cache"),
+                Path.Combine(local, "Microsoft", "Edge", "User Data", "Default", "GPUCache"),
+                // Firefox
+                Path.Combine(appData, "Mozilla", "Firefox", "Profiles"),
+            };
+            foreach (string p in paths)
+            {
+                if (!Directory.Exists(p)) continue;
+                // Firefox profiles need one level deeper
+                if (p.EndsWith("Profiles", StringComparison.OrdinalIgnoreCase))
+                {
+                    foreach (string profile in Directory.GetDirectories(p))
+                        count += DeleteDirContents(Path.Combine(profile, "cache2"));
+                }
+                else
+                {
+                    count += DeleteDirContents(p);
+                }
+            }
+            return count;
+        }
+
+        private static long DeleteDirContents(string dir)
+        {
+            long count = 0;
+            if (!Directory.Exists(dir)) return 0;
+            try
+            {
+                foreach (string f in Directory.GetFiles(dir, "*", SearchOption.AllDirectories))
+                {
+                    try { File.Delete(f); count++; } catch { }
+                }
+                foreach (string d in Directory.GetDirectories(dir))
+                {
+                    try { Directory.Delete(d, true); count++; } catch { }
+                }
+            }
+            catch { }
+            return count;
         }
     }
 }

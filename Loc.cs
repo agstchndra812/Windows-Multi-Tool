@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.8", "Versi 1.8");
+            A("app.version", "Version 1.9", "Versi 1.9");
             A("app.repo", "Visit Repository", "Kunjungi Repositori");
             A("app.admin", "Administrator", "Administrator");
 
@@ -31,6 +31,12 @@ namespace Wmt
             A("nav.info", "System Information", "Informasi Sistem");
             A("nav.tools", "System Tools", "Alat Sistem");
 A("nav.optimizer", "Optimizer", "Optimizer");
+            A("nav.startup", "Startup Manager", "Manajer Startup");
+            A("nav.network", "Network", "Jaringan");
+            A("nav.processes", "Processes", "Proses");
+            A("nav.hosts", "Hosts File", "File Hosts");
+            A("nav.envvars", "Env Variables", "Variabel Lingkungan");
+            A("nav.telemetry", "Telemetry", "Telemetri");
             A("nav.lang", "Bahasa Indonesia", "English");
             A("nav.theme.dark", "Dark Theme", "Tema Gelap");
             A("nav.theme.light", "Light Theme", "Tema Terang");
@@ -58,6 +64,18 @@ A("nav.optimizer", "Optimizer", "Optimizer");
             A("card.info.desc", "View hardware specifications and export a report.", "Lihat spesifikasi hardware dan ekspor laporan.");
             A("card.tools.title", "System Tools", "Alat Sistem");
             A("card.tools.desc", "BIOS restart, icon cache reset, and shutdown timer.", "Restart BIOS, reset cache ikon, dan timer shutdown.");
+            A("card.startup.title", "Startup Manager", "Manajer Startup");
+            A("card.startup.desc", "View and disable programs that launch at Windows startup.", "Lihat dan nonaktifkan program yang berjalan saat startup.");
+            A("card.network.title", "Network", "Jaringan");
+            A("card.network.desc", "View adapters, IP info, and run network diagnostics.", "Lihat adapter, info IP, dan jalankan diagnostik jaringan.");
+            A("card.processes.title", "Processes", "Proses");
+            A("card.processes.desc", "View running processes and end tasks by name or PID.", "Lihat proses berjalan dan akhiri tugas berdasarkan nama atau PID.");
+            A("card.hosts.title", "Hosts File", "File Hosts");
+            A("card.hosts.desc", "Edit the Windows hosts file to block or redirect domains.", "Edit file hosts Windows untuk memblokir atau mengalihkan domain.");
+            A("card.envvars.title", "Env Variables", "Variabel Lingkungan");
+            A("card.envvars.desc", "View and edit system and user environment variables.", "Lihat dan edit variabel lingkungan sistem dan pengguna.");
+            A("card.telemetry.title", "Telemetry", "Telemetri");
+            A("card.telemetry.desc", "Disable Windows telemetry and data collection features.", "Nonaktifkan telemetri Windows dan fitur pengumpulan data.");
 
             A("common.output", "Output", "Keluaran");
             A("common.clear", "Clear", "Bersihkan");
@@ -273,6 +291,148 @@ A("tools.pagefileConfirm", "Apply pagefile setting ({0})?\n\nA restart is requir
 A("tools.pagefileOk", "Pagefile setting applied. Restart your PC for it to take effect.", "Pengaturan pagefile diterapkan. Restart PC agar berlaku.");
 A("tools.pagefileFail", "Could not change pagefile settings. Run as administrator.", "Tidak bisa mengubah pengaturan pagefile. Jalankan sebagai administrator.");
 A("tools.pagefileBad", "Maximum size must be greater than or equal to initial size.", "Ukuran maksimum harus lebih besar atau sama dengan ukuran awal.");
+
+            // ---- Cleaner extras ----
+            A("tools.flushDns", "Flush DNS Cache", "Flush DNS Cache");
+            A("tools.flushDnsDesc", "Clear the Windows DNS resolver cache so name lookups start fresh.", "Hapus cache DNS resolver Windows agar pencarian nama dimulai dari awal.");
+            A("tools.flushDnsOk", "DNS cache flushed.", "Cache DNS telah dihapus.");
+            A("tools.flushDnsFail", "Could not flush DNS cache. Run as administrator.", "Tidak bisa menghapus cache DNS. Jalankan sebagai administrator.");
+
+            A("tools.emptyBin", "Empty Recycle Bin", "Kosongkan Recycle Bin");
+            A("tools.emptyBinDesc", "Permanently delete all items currently in the Recycle Bin.", "Hapus permanen semua item yang ada di Recycle Bin.");
+            A("tools.emptyBinConfirm", "Permanently delete everything in the Recycle Bin?\n\nThis cannot be undone.", "Hapus permanen semua item di Recycle Bin?\n\nTindakan ini tidak dapat dibatalkan.");
+            A("tools.emptyBinOk", "Recycle Bin emptied.", "Recycle Bin telah dikosongkan.");
+            A("tools.emptyBinFail", "Could not empty the Recycle Bin.", "Tidak bisa mengosongkan Recycle Bin.");
+
+            A("tools.browserCache", "Browser Cache Cleaner", "Pembersih Cache Browser");
+            A("tools.browserCacheDesc", "Remove cached files from Chrome, Firefox, and Edge.", "Hapus file cache dari Chrome, Firefox, dan Edge.");
+            A("tools.browserCacheConfirm", "Close all browser windows first.\n\nClear browser cache for Chrome, Firefox, and Edge?", "Tutup semua jendela browser terlebih dahulu.\n\nHapus cache browser Chrome, Firefox, dan Edge?");
+            A("tools.browserCacheOk", "Browser cache cleared.", "Cache browser telah dihapus.");
+            A("tools.browserCacheFail", "Could not clear browser cache.", "Tidak bisa menghapus cache browser.");
+            A("tools.browserCacheNone", "No browser cache found.", "Cache browser tidak ditemukan.");
+
+            // ---- Startup Manager ----
+            A("startup.title", "Startup Manager", "Manajer Startup");
+            A("startup.sub", "View and disable programs that run automatically when Windows starts.", "Lihat dan nonaktifkan program yang berjalan otomatis saat Windows mulai.");
+            A("startup.refresh", "Refresh", "Muat Ulang");
+            A("startup.enable", "Enable", "Aktifkan");
+            A("startup.disable", "Disable", "Nonaktifkan");
+            A("startup.name", "Name", "Nama");
+            A("startup.publisher", "Publisher", "Penerbit");
+            A("startup.location", "Location", "Lokasi");
+            A("startup.status", "Status", "Status");
+            A("startup.enabled", "Enabled", "Aktif");
+            A("startup.disabled", "Disabled", "Nonaktif");
+            A("startup.none", "No startup items found.", "Tidak ada item startup yang ditemukan.");
+            A("startup.enabledOk", "Startup item enabled.", "Item startup diaktifkan.");
+            A("startup.disabledOk", "Startup item disabled.", "Item startup dinonaktifkan.");
+            A("startup.changeFail", "Could not change startup item. Run as administrator.", "Tidak bisa mengubah item startup. Jalankan sebagai administrator.");
+            A("startup.detecting", "Detecting startup items...", "Mendeteksi item startup...");
+            A("startup.hkcu", "Current User", "Pengguna Saat Ini");
+            A("startup.hklm", "All Users", "Semua Pengguna");
+
+            // ---- Network ----
+            A("network.title", "Network", "Jaringan");
+            A("network.sub", "View network adapters and run diagnostics.", "Lihat adapter jaringan dan jalankan diagnostik.");
+            A("network.refresh", "Refresh", "Muat Ulang");
+            A("network.adapter", "Adapter", "Adapter");
+            A("network.ip", "IP Address", "Alamat IP");
+            A("network.mac", "MAC Address", "Alamat MAC");
+            A("network.gateway", "Gateway", "Gateway");
+            A("network.dns", "DNS", "DNS");
+            A("network.status", "Status", "Status");
+            A("network.up", "Connected", "Terhubung");
+            A("network.down", "Disconnected", "Terputus");
+            A("network.none", "No active network adapters found.", "Tidak ada adapter jaringan aktif yang ditemukan.");
+            A("network.detecting", "Detecting network adapters...", "Mendeteksi adapter jaringan...");
+            A("network.release", "Release IP", "Lepaskan IP");
+            A("network.renew", "Renew IP", "Perbarui IP");
+            A("network.winsock", "Reset Winsock", "Reset Winsock");
+            A("network.releaseOk", "IP address released.", "Alamat IP dilepaskan.");
+            A("network.renewOk", "IP address renewed.", "Alamat IP diperbarui.");
+            A("network.winsockOk", "Winsock reset. Restart your PC to apply.", "Winsock direset. Restart PC agar berlaku.");
+            A("network.cmdFail", "Command failed. Run as administrator.", "Perintah gagal. Jalankan sebagai administrator.");
+            A("network.ping", "Ping", "Ping");
+            A("network.pingHost", "Host", "Host");
+            A("network.pingRun", "Ping", "Ping");
+            A("network.pingRunning", "Pinging...", "Melakukan ping...");
+            A("network.pingDone", "Ping complete.", "Ping selesai.");
+
+            // ---- Processes ----
+            A("proc.title", "Running Processes", "Proses Berjalan");
+            A("proc.sub", "View active processes and their resource usage.", "Lihat proses aktif dan penggunaan sumber dayanya.");
+            A("proc.refresh", "Refresh", "Muat Ulang");
+            A("proc.kill", "End Task", "Akhiri Tugas");
+            A("proc.name", "Process", "Proses");
+            A("proc.pid", "PID", "PID");
+            A("proc.cpu", "CPU %", "CPU %");
+            A("proc.ram", "RAM (MB)", "RAM (MB)");
+            A("proc.killConfirm", "End process \"{0}\" (PID {1})?\n\nUnsaved work in that process will be lost.", "Akhiri proses \"{0}\" (PID {1})?\n\nPekerjaan yang belum disimpan di proses tersebut akan hilang.");
+            A("proc.killOk", "Process ended.", "Proses diakhiri.");
+            A("proc.killFail", "Could not end the process. Run as administrator.", "Tidak bisa mengakhiri proses. Jalankan sebagai administrator.");
+            A("proc.none", "No processes found.", "Tidak ada proses yang ditemukan.");
+            A("proc.detecting", "Loading processes...", "Memuat proses...");
+
+            // ---- Hosts File ----
+            A("hosts.title", "Hosts File Editor", "Editor File Hosts");
+            A("hosts.sub", "Edit the Windows hosts file to block domains or redirect them.", "Edit file hosts Windows untuk memblokir domain atau mengalihkannya.");
+            A("hosts.save", "Save", "Simpan");
+            A("hosts.reload", "Reload", "Muat Ulang");
+            A("hosts.openFolder", "Open Folder", "Buka Folder");
+            A("hosts.saved", "Hosts file saved.", "File hosts disimpan.");
+            A("hosts.saveFail", "Could not save hosts file. Run as administrator.", "Tidak bisa menyimpan file hosts. Jalankan sebagai administrator.");
+            A("hosts.note", "Changes take effect immediately. Incorrect entries can break internet access. Run the app as administrator to save changes.", "Perubahan langsung berlaku. Entri yang salah dapat memutus akses internet. Jalankan aplikasi sebagai administrator untuk menyimpan perubahan.");
+
+            // ---- Environment Variables ----
+            A("env.title", "Environment Variables", "Variabel Lingkungan");
+            A("env.sub", "View and edit system and user environment variables.", "Lihat dan edit variabel lingkungan sistem dan pengguna.");
+            A("env.user", "User Variables", "Variabel Pengguna");
+            A("env.system", "System Variables", "Variabel Sistem");
+            A("env.name", "Name", "Nama");
+            A("env.value", "Value", "Nilai");
+            A("env.add", "Add", "Tambah");
+            A("env.edit", "Edit", "Edit");
+            A("env.delete", "Delete", "Hapus");
+            A("env.addTitle", "Add Variable", "Tambah Variabel");
+            A("env.editTitle", "Edit Variable", "Edit Variabel");
+            A("env.nameLabel", "Name:", "Nama:");
+            A("env.valueLabel", "Value:", "Nilai:");
+            A("env.deleteConfirm", "Delete variable \"{0}\"?", "Hapus variabel \"{0}\"?");
+            A("env.savedOk", "Variable saved.", "Variabel disimpan.");
+            A("env.deletedOk", "Variable deleted.", "Variabel dihapus.");
+            A("env.saveFail", "Could not save variable. Run as administrator.", "Tidak bisa menyimpan variabel. Jalankan sebagai administrator.");
+            A("env.none", "No variables found.", "Tidak ada variabel yang ditemukan.");
+
+            // ---- Telemetry ----
+            A("telemetry.title", "Telemetry & Privacy", "Telemetri & Privasi");
+            A("telemetry.sub", "Disable Windows telemetry and data collection features.", "Nonaktifkan telemetri Windows dan fitur pengumpulan data.");
+            A("telemetry.apply", "Apply All", "Terapkan Semua");
+            A("telemetry.revert", "Revert All", "Kembalikan Semua");
+            A("telemetry.applyConfirm", "Apply all telemetry tweaks?\n\nThis modifies registry keys and disables certain Windows services. You can revert at any time.", "Terapkan semua tweak telemetri?\n\nIni mengubah registry key dan menonaktifkan beberapa layanan Windows. Anda bisa mengembalikan kapan saja.");
+            A("telemetry.revertConfirm", "Revert all telemetry tweaks to Windows defaults?", "Kembalikan semua tweak telemetri ke default Windows?");
+            A("telemetry.applyOk", "Telemetry tweaks applied.", "Tweak telemetri diterapkan.");
+            A("telemetry.revertOk", "Telemetry tweaks reverted.", "Tweak telemetri dikembalikan.");
+            A("telemetry.fail", "Some tweaks could not be applied. Run as administrator.", "Beberapa tweak tidak bisa diterapkan. Jalankan sebagai administrator.");
+            A("telemetry.diagtrack", "Disable DiagTrack Service", "Nonaktifkan Layanan DiagTrack");
+            A("telemetry.diagtrackDesc", "Stops and disables the Connected User Experiences and Telemetry service.", "Menghentikan dan menonaktifkan layanan Connected User Experiences and Telemetry.");
+            A("telemetry.level", "Set Telemetry Level to Security", "Atur Level Telemetri ke Keamanan");
+            A("telemetry.levelDesc", "Sets the data collection level to the minimum (Security / 0).", "Mengatur level pengumpulan data ke minimum (Keamanan / 0).");
+            A("telemetry.cortana", "Disable Cortana", "Nonaktifkan Cortana");
+            A("telemetry.cortanaDesc", "Prevents Cortana from running and collecting search data.", "Mencegah Cortana berjalan dan mengumpulkan data pencarian.");
+            A("telemetry.feedback", "Disable Feedback Notifications", "Nonaktifkan Notifikasi Feedback");
+            A("telemetry.feedbackDesc", "Turns off Windows feedback request prompts.", "Mematikan permintaan feedback Windows.");
+            A("telemetry.advertising", "Disable Advertising ID", "Nonaktifkan Advertising ID");
+            A("telemetry.advertisingDesc", "Prevents apps from using your advertising ID for personalized ads.", "Mencegah aplikasi menggunakan Advertising ID untuk iklan personal.");
+            A("telemetry.activityFeed", "Disable Activity Feed", "Nonaktifkan Activity Feed");
+            A("telemetry.activityFeedDesc", "Disables the Windows Timeline / Activity History feature.", "Menonaktifkan fitur Windows Timeline / Activity History.");
+            A("telemetry.applied", "Applied", "Diterapkan");
+            A("telemetry.notApplied", "Default", "Default");
+
+            // ---- Monitor (real-time CPU/RAM) ----
+            A("monitor.cpu", "CPU", "CPU");
+            A("monitor.ram", "RAM", "RAM");
+            A("monitor.used", "used", "terpakai");
+            A("monitor.free", "free", "bebas");
         }
 
         public static string T(string key)

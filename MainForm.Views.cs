@@ -35,8 +35,12 @@ namespace Wmt
             AddCard(cards, 1, 1, Loc.T("card.cleaner.title"), Loc.T("card.cleaner.desc"), Theme.Text, delegate { ShowView(ViewCleaner); }, Theme.IconCleaner);
             AddCard(cards, 0, 2, Loc.T("card.info.title"), Loc.T("card.info.desc"), Theme.Text, delegate { ShowView(ViewInfo); }, Theme.IconInfo);
             AddCard(cards, 1, 2, Loc.T("card.tools.title"), Loc.T("card.tools.desc"), Theme.Text, delegate { ShowView(ViewTools); }, Theme.IconTools);
-
-            scroll.Controls.Add(cards);
+            AddCard(cards, 0, 3, Loc.T("card.startup.title"), Loc.T("card.startup.desc"), Theme.Text, delegate { ShowView(ViewStartup); }, Theme.IconStartup);
+            AddCard(cards, 1, 3, Loc.T("card.network.title"), Loc.T("card.network.desc"), Theme.Text, delegate { ShowView(ViewNetwork); }, Theme.IconNetwork);
+            AddCard(cards, 0, 4, Loc.T("card.processes.title"), Loc.T("card.processes.desc"), Theme.Text, delegate { ShowView(ViewProcesses); }, Theme.IconProcesses);
+            AddCard(cards, 1, 4, Loc.T("card.hosts.title"), Loc.T("card.hosts.desc"), Theme.Text, delegate { ShowView(ViewHosts); }, Theme.IconHosts);
+            AddCard(cards, 0, 5, Loc.T("card.envvars.title"), Loc.T("card.envvars.desc"), Theme.Text, delegate { ShowView(ViewEnvVars); }, Theme.IconEnvVars);
+            AddCard(cards, 1, 5, Loc.T("card.telemetry.title"), Loc.T("card.telemetry.desc"), Theme.Text, delegate { ShowView(ViewTelemetry); }, Theme.IconTelemetry);
             body.Controls.Add(scroll);
             Theme.AttachScroll(body, scroll);
 

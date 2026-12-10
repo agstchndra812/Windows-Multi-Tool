@@ -97,6 +97,12 @@ namespace Wmt
         public const string IconTools = "\uE713";
         public const string IconOptimizer = "\uE9F5";
         public const string IconSecurity = "\uE8D7";
+        public const string IconStartup = "\uE768";
+        public const string IconNetwork = "\uE968";
+        public const string IconProcesses = "\uE9D9";
+        public const string IconHosts = "\uE8C8";
+        public const string IconEnvVars = "\uE943";
+        public const string IconTelemetry = "\uE8D7";
         public const string IconChevron = "\uE76C";
 
         public static Color Blend(Color from, Color to, double amount)
@@ -252,6 +258,67 @@ namespace Wmt
                         new PointF(cx - r * 0.3f, cy - r * 0.6f),
                         new PointF(cx + r * 0.35f, cy),
                         new PointF(cx - r * 0.3f, cy + r * 0.6f)
+                    });
+                }
+                else if (glyph == IconStartup)
+                {
+                    // Rocket / power icon
+                    g.DrawEllipse(pen, cx - r * 0.65f, cy - r * 0.65f, r * 1.3f, r * 1.3f);
+                    g.DrawLine(pen, cx, cy - r, cx, cy - r * 0.65f);
+                    g.DrawLine(pen, cx, cy + r * 0.65f, cx, cy + r);
+                }
+                else if (glyph == IconNetwork)
+                {
+                    // Network/globe icon
+                    g.DrawEllipse(pen, cx - r, cy - r, r * 2f, r * 2f);
+                    g.DrawLine(pen, cx - r, cy, cx + r, cy);
+                    g.DrawArc(pen, cx - r * 0.5f, cy - r, r, r * 2f, 0, 360);
+                }
+                else if (glyph == IconProcesses)
+                {
+                    // List with cpu-like icon
+                    g.DrawRectangle(pen, cx - r * 0.65f, cy - r * 0.65f, r * 1.3f, r * 1.3f);
+                    g.DrawLine(pen, cx - r * 0.3f, cy - r * 0.25f, cx + r * 0.3f, cy - r * 0.25f);
+                    g.DrawLine(pen, cx - r * 0.3f, cy + r * 0.1f, cx + r * 0.3f, cy + r * 0.1f);
+                    g.DrawLine(pen, cx - r * 0.3f, cy + r * 0.45f, cx, cy + r * 0.45f);
+                }
+                else if (glyph == IconHosts)
+                {
+                    // File / document icon
+                    float fw = r * 1.1f; float fh = r * 1.4f;
+                    float fx = cx - fw * 0.5f; float fy = cy - fh * 0.5f;
+                    float fold = r * 0.4f;
+                    g.DrawLines(pen, new PointF[] {
+                        new PointF(fx + fold, fy),
+                        new PointF(fx, fy + fold),
+                        new PointF(fx, fy + fh),
+                        new PointF(fx + fw, fy + fh),
+                        new PointF(fx + fw, fy),
+                        new PointF(fx + fold, fy)
+                    });
+                    g.DrawLine(pen, fx - r * 0.05f, cy - r * 0.15f, fx + fw - r * 0.15f, cy - r * 0.15f);
+                    g.DrawLine(pen, fx - r * 0.05f, cy + r * 0.2f, fx + fw - r * 0.15f, cy + r * 0.2f);
+                }
+                else if (glyph == IconEnvVars)
+                {
+                    // Braces / code icon
+                    g.DrawLines(pen, new PointF[] {
+                        new PointF(cx - r * 0.1f, cy - r * 0.85f),
+                        new PointF(cx - r * 0.45f, cy - r * 0.55f),
+                        new PointF(cx - r * 0.65f, cy - r * 0.2f),
+                        new PointF(cx - r * 0.65f, cy),
+                        new PointF(cx - r * 0.65f, cy + r * 0.2f),
+                        new PointF(cx - r * 0.45f, cy + r * 0.55f),
+                        new PointF(cx - r * 0.1f, cy + r * 0.85f)
+                    });
+                    g.DrawLines(pen, new PointF[] {
+                        new PointF(cx + r * 0.1f, cy - r * 0.85f),
+                        new PointF(cx + r * 0.45f, cy - r * 0.55f),
+                        new PointF(cx + r * 0.65f, cy - r * 0.2f),
+                        new PointF(cx + r * 0.65f, cy),
+                        new PointF(cx + r * 0.65f, cy + r * 0.2f),
+                        new PointF(cx + r * 0.45f, cy + r * 0.55f),
+                        new PointF(cx + r * 0.1f, cy + r * 0.85f)
                     });
                 }
             }
