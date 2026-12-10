@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
@@ -208,6 +208,7 @@ namespace Wmt
             flow.Controls.Add(clearHistory);
 
             body.Controls.Add(flow);
+            Theme.MakeResponsive(flow, 860);
             Theme.AttachScroll(body, flow);
             return page;
         }
@@ -1266,3 +1267,4 @@ namespace Wmt
         }
     }
 }
+

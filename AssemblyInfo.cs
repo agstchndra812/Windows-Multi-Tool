@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("Windows Multi Tool GUI")]
@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCompany("Miaw")]
 [assembly: AssemblyProduct("Windows Multi Tool")]
 [assembly: AssemblyCopyright("Copyright (c) Miaw")]
-[assembly: AssemblyVersion("1.7.0.0")]
-[assembly: AssemblyFileVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.7.1.0")]
+[assembly: AssemblyFileVersion("1.7.1.0")]
 [assembly: ComVisible(false)]
+

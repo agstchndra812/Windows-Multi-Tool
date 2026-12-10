@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Globalization;
 using System.Threading;
@@ -11,6 +11,7 @@ namespace Wmt
     {
         private TableLayoutPanel infoGrid;
         private SpecData specData;
+        private int infoLayoutMode = -1;
 
         private Control BuildInfo()
         {
@@ -57,6 +58,7 @@ namespace Wmt
             layout.Controls.Add(infoGrid, 0, 1);
             body.Controls.Add(layout);
             Theme.AttachScroll(body, infoGrid);
+            infoGrid.SizeChanged += delegate { AdjustInfoColumns(); };
 
             ShowLoading();
             LoadSpecs();
@@ -154,51 +156,9 @@ namespace Wmt
         private void RenderInfo(SpecData data)
         {
             if (infoGrid == null || infoGrid.IsDisposed) return;
-            infoGrid.SuspendLayout();
-            infoGrid.Controls.Clear();
-            infoGrid.RowStyles.Clear();
-            infoGrid.RowCount = 0;
-
-            double usedPct = 0;
-            if (data.StorageTotalGb > 0)
-            {
-                usedPct = 100.0 - (100.0 * data.StorageFreeGb / data.StorageTotalGb);
-            }
-
-            InfoCard cpu = StatCard(
-                Loc.T("spec.cpu"),
-                data.Cpu,
-                Loc.F("spec.threads", data.Cores, data.Threads, Num(data.Ghz)),
-                Theme.Accent,
-                -1);
-            InfoCard ram = StatCard(
-                Loc.T("spec.memory"),
-                Num(data.MemoryGb) + " GB",
-                data.MemoryType + "  •  " + data.MemorySpeed + " MHz  •  " + data.MemoryChannel,
-                Theme.Green,
-                -1);
-            InfoCard storage = StatCard(
-                Loc.T("spec.storage"),
-                Num(data.StorageFreeGb) + " GB",
-                Loc.F("info.freeOf", Num(data.StorageFreeGb), Num(data.StorageTotalGb)),
-                Theme.Yellow,
-                (int)Math.Round(usedPct));
-            InfoCard uptime = StatCard(
-                Loc.T("info.card.uptime"),
-                ShortUptime(data),
-                Loc.T("info.sinceBoot"),
-                Color.FromArgb(167, 139, 250),
-                -1);
-
-            AddPair(cpu, ram);
-            AddPair(storage, uptime);
-            AddPair(SystemCard(data), CpuCard(data));
-            AddPair(RamCard(data), GpuCard(data));
-            AddFull(StorageCard(data));
-
-            infoGrid.ResumeLayout();
+            infoLayoutMode = -1;
+            AdjustInfoColumns(true);
         }
-
         private InfoCard StatCard(string title, string big, string sub, Color accent, int percent)
         {
             InfoCard card = new InfoCard(title, accent, 142);
@@ -267,7 +227,7 @@ namespace Wmt
             table.BackColor = Theme.Panel;
 
             string head = Loc.F("info.ramLine", data.MemoryType, data.MemorySpeed > 0 ? data.MemorySpeed.ToString() : Loc.T("spec.na"), data.MemoryChannel);
-            head += "  •  " + Loc.F("info.slotsUsed", data.SlotsUsed, data.SlotsTotal);
+            head += "  â€¢  " + Loc.F("info.slotsUsed", data.SlotsUsed, data.SlotsTotal);
             Label header = Theme.Label(head, 8.5f, false, Theme.Muted);
             header.Dock = DockStyle.Fill;
             header.Height = 28;
@@ -320,7 +280,7 @@ namespace Wmt
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 20));
 
             string brand = r.Brand.Length > 0 ? r.Brand : Loc.T("spec.na");
-            Label name = Theme.Label(Loc.F("info.slotLabel", r.Index) + "  •  " + brand, 9.5f, true, Theme.Text);
+            Label name = Theme.Label(Loc.F("info.slotLabel", r.Index) + "  â€¢  " + brand, 9.5f, true, Theme.Text);
             name.Dock = DockStyle.Fill;
             name.TextAlign = ContentAlignment.MiddleLeft;
             name.AutoEllipsis = true;
@@ -336,7 +296,7 @@ namespace Wmt
 
             string serial = r.Serial.Length > 0 ? r.Serial : Loc.T("spec.na");
             string speed = r.SpeedMhz > 0 ? r.SpeedMhz + " MHz" : Loc.T("spec.na");
-            Label serialLine = Theme.Label("SN " + serial + "   •   " + speed, 8.5f, false, Theme.Muted);
+            Label serialLine = Theme.Label("SN " + serial + "   â€¢   " + speed, 8.5f, false, Theme.Muted);
             serialLine.Font = new Font("Consolas", 8.5f);
             serialLine.Dock = DockStyle.Fill;
             serialLine.TextAlign = ContentAlignment.MiddleLeft;
@@ -440,7 +400,7 @@ namespace Wmt
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 14));
 
             string title = disk.Name;
-            if (disk.Model.Length > 0) title += "  •  " + disk.Model;
+            if (disk.Model.Length > 0) title += "  â€¢  " + disk.Model;
             Label name = Theme.Label(title, 9.5f, true, Theme.Text);
             name.Dock = DockStyle.Fill;
             name.TextAlign = ContentAlignment.MiddleLeft;
@@ -535,7 +495,7 @@ namespace Wmt
             card.Dock = DockStyle.Fill;
             card.Margin = new Padding(0, 0, 0, 16);
             infoGrid.Controls.Add(card, 0, row);
-            infoGrid.SetColumnSpan(card, 2);
+            if (infoGrid.ColumnCount > 1) infoGrid.SetColumnSpan(card, 2);
         }
 
         private static string Num(double value)
@@ -556,6 +516,90 @@ namespace Wmt
             return Loc.F("spec.uptimeLine", data.UptimeDays, data.UptimeHours, data.UptimeMinutes);
         }
 
+        private void AdjustInfoColumns()
+        {
+            AdjustInfoColumns(false);
+        }
+
+        /// <summary>Rebuilds the info grid as 1 column (narrow) or 2 columns (wide) when size changes.</summary>
+        private void AdjustInfoColumns(bool force)
+        {
+            if (infoGrid == null || infoGrid.IsDisposed) return;
+            // Use available width minus a small scrollbar allowance.
+            int width = infoGrid.ClientSize.Width;
+            int mode = width < 860 ? 1 : 2;
+            if (!force && mode == infoLayoutMode) return;
+            infoLayoutMode = mode;
+
+            if (specData == null)
+            {
+                // No data yet; just set columns for the loading state.
+                infoGrid.ColumnStyles.Clear();
+                if (mode == 1)
+                {
+                    infoGrid.ColumnCount = 1;
+                    infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                }
+                else
+                {
+                    infoGrid.ColumnCount = 2;
+                    infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                    infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                }
+                return;
+            }
+
+            SpecData data = specData;
+            infoGrid.SuspendLayout();
+            infoGrid.Controls.Clear();
+            infoGrid.RowStyles.Clear();
+            infoGrid.RowCount = 0;
+            infoGrid.ColumnStyles.Clear();
+            if (mode == 1)
+            {
+                infoGrid.ColumnCount = 1;
+                infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            }
+            else
+            {
+                infoGrid.ColumnCount = 2;
+                infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            }
+
+            double usedPct = 0;
+            if (data.StorageTotalGb > 0)
+                usedPct = 100.0 - (100.0 * data.StorageFreeGb / data.StorageTotalGb);
+
+            InfoCard cpu = StatCard(Loc.T("spec.cpu"), data.Cpu, Loc.F("spec.threads", data.Cores, data.Threads, Num(data.Ghz)), Theme.Accent, -1);
+            InfoCard ram = StatCard(Loc.T("spec.memory"), Num(data.MemoryGb) + " GB", data.MemoryType + "  |  " + data.MemorySpeed + " MHz  |  " + data.MemoryChannel, Theme.Green, -1);
+            InfoCard storage = StatCard(Loc.T("spec.storage"), Num(data.StorageFreeGb) + " GB", Loc.F("info.freeOf", Num(data.StorageFreeGb), Num(data.StorageTotalGb)), Theme.Yellow, (int)Math.Round(usedPct));
+            InfoCard uptime = StatCard(Loc.T("info.card.uptime"), ShortUptime(data), Loc.T("info.sinceBoot"), Color.FromArgb(167, 139, 250), -1);
+
+            if (mode == 1)
+            {
+                AddFull(cpu);
+                AddFull(ram);
+                AddFull(storage);
+                AddFull(uptime);
+                AddFull(SystemCard(data));
+                AddFull(CpuCard(data));
+                AddFull(RamCard(data));
+                AddFull(GpuCard(data));
+                AddFull(StorageCard(data));
+            }
+            else
+            {
+                AddPair(cpu, ram);
+                AddPair(storage, uptime);
+                AddPair(SystemCard(data), CpuCard(data));
+                AddPair(RamCard(data), GpuCard(data));
+                AddFull(StorageCard(data));
+            }
+
+            infoGrid.ResumeLayout();
+        }
+
         private async void ExportSpecs()
         {
             try
@@ -574,3 +618,10 @@ namespace Wmt
         }
     }
 }
+
+
+
+
+
+
+

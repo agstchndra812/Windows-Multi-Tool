@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -49,6 +49,33 @@ namespace Wmt
             layout.Controls.Add(hero, 0, 0);
             layout.Controls.Add(cards, 0, 1);
             body.Controls.Add(layout);
+
+            EventHandler reflow = null;
+            reflow = delegate
+            {
+                int w = cards.ClientSize.Width;
+                int cols = w < 560 ? 1 : (w < 820 ? 2 : 3);
+                if (cards.ColumnCount == cols) return;
+                cards.SuspendLayout();
+                cards.ColumnCount = cols;
+                cards.ColumnStyles.Clear();
+                for (int i = 0; i < cols; i++) cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cols));
+                int rows = (int)Math.Ceiling(cards.Controls.Count / (double)cols);
+                cards.RowCount = rows;
+                cards.RowStyles.Clear();
+                for (int r = 0; r < rows; r++) cards.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / rows));
+                Control[] items = new Control[cards.Controls.Count];
+                cards.Controls.CopyTo(items, 0);
+                cards.Controls.Clear();
+                for (int i = 0; i < items.Length; i++)
+                {
+                    items[i].Margin = new Padding(0, 0, (i % cols == cols - 1) ? 0 : 12, 12);
+                    cards.Controls.Add(items[i], i % cols, i / cols);
+                }
+                cards.ResumeLayout();
+            };
+            cards.SizeChanged += reflow;
+            reflow(cards, EventArgs.Empty);
             return page;
         }
 
@@ -75,7 +102,7 @@ namespace Wmt
 
             Label intro = Theme.Label(Loc.T("activate.body"), 10.5f, false, Theme.Text);
             intro.AutoSize = true;
-            intro.MaximumSize = new Size(700, 0);
+            intro.MaximumSize = new Size(900, 0);
             intro.Margin = new Padding(0, 0, 0, 18);
 
             Label source = Theme.Label(Loc.T("activate.source") + ": massgravel / Microsoft-Activation-Scripts", 9f, true, Theme.Accent);
@@ -84,6 +111,7 @@ namespace Wmt
 
             Label link = Theme.Label("https://github.com/massgravel/microsoft-activation-scripts", 9f, false, Theme.Muted);
             link.AutoSize = true;
+            link.MaximumSize = new Size(900, 0);
             link.Margin = new Padding(0, 0, 0, 18);
 
             FlowLayoutPanel actions = new FlowLayoutPanel();
@@ -94,12 +122,12 @@ namespace Wmt
 
             Button run = Theme.Flat(Loc.T("activate.run"), Theme.Yellow);
             run.Width = 190;
-            run.Margin = new Padding(0, 0, 10, 0);
+            run.Margin = new Padding(0, 0, 10, 8);
             run.Click += delegate { LaunchActivate(); };
 
             Button github = Theme.Flat(Loc.T("activate.github"), Theme.Accent2);
             github.Width = 150;
-            github.Margin = new Padding(0, 0, 0, 0);
+            github.Margin = new Padding(0, 0, 0, 8);
             github.Click += delegate { OpenActivateRepo(); };
 
             actions.Controls.Add(run);
@@ -111,6 +139,7 @@ namespace Wmt
             flow.Controls.Add(link);
             flow.Controls.Add(actions);
             body.Controls.Add(flow);
+            Theme.MakeResponsive(flow, 860);
             Theme.AttachScroll(body, flow);
             return page;
         }
@@ -130,7 +159,7 @@ namespace Wmt
 
             Label intro = Theme.Label(Loc.T("ctt.body"), 10.5f, false, Theme.Text);
             intro.AutoSize = true;
-            intro.MaximumSize = new Size(700, 0);
+            intro.MaximumSize = new Size(900, 0);
             intro.Margin = new Padding(0, 0, 0, 18);
 
             Label source = Theme.Label(Loc.T("activate.source") + ": christitustech / winutil", 9f, true, Theme.Accent);
@@ -139,6 +168,7 @@ namespace Wmt
 
             Label link = Theme.Label("https://github.com/christitustech/winutil", 9f, false, Theme.Muted);
             link.AutoSize = true;
+            link.MaximumSize = new Size(900, 0);
             link.Margin = new Padding(0, 0, 0, 18);
 
             FlowLayoutPanel actions = new FlowLayoutPanel();
@@ -149,12 +179,12 @@ namespace Wmt
 
             Button launch = Theme.Flat(Loc.T("ctt.launch"), Color.FromArgb(251, 146, 60));
             launch.Width = 190;
-            launch.Margin = new Padding(0, 0, 10, 0);
+            launch.Margin = new Padding(0, 0, 10, 8);
             launch.Click += delegate { LaunchCtt(); };
 
             Button github = Theme.Flat(Loc.T("ctt.github"), Theme.Accent2);
             github.Width = 150;
-            github.Margin = new Padding(0, 0, 0, 0);
+            github.Margin = new Padding(0, 0, 0, 8);
             github.Click += delegate { OpenCttRepo(); };
 
             actions.Controls.Add(launch);
@@ -166,6 +196,7 @@ namespace Wmt
             flow.Controls.Add(link);
             flow.Controls.Add(actions);
             body.Controls.Add(flow);
+            Theme.MakeResponsive(flow, 860);
             Theme.AttachScroll(body, flow);
             return page;
         }
@@ -175,6 +206,7 @@ namespace Wmt
             Surface card = new Surface();
             card.Width = 700;
             card.Height = height;
+            card.MinimumSize = new Size(320, height);
             card.FillColor = Theme.Panel;
             card.BackColor = Theme.Panel;
             card.AccentStripe = accent;
@@ -188,7 +220,22 @@ namespace Wmt
             body.TextAlign = ContentAlignment.MiddleLeft;
 
             card.Controls.Add(body);
+
+            EventHandler relayout = null;
+            relayout = delegate
+            {
+                int innerW = Math.Max(100, card.ClientSize.Width - card.Padding.Horizontal);
+                Size proposed = new Size(innerW, 10000);
+                Size measured = TextRenderer.MeasureText(body.Text, body.Font, proposed, TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+                int needed = measured.Height + card.Padding.Vertical + 10;
+                if (needed < height) needed = height;
+                if (card.Height != needed) card.Height = needed;
+            };
+            card.SizeChanged += relayout;
+            body.TextChanged += relayout;
             return card;
         }
     }
 }
+
+

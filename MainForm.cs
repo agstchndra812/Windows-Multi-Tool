@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -40,7 +40,8 @@ namespace Wmt
             Font = Theme.Font(9.5f, false);
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(1060, 700);
-            MinimumSize = new Size(1000, 620);
+            MinimumSize = new Size(920, 580);
+            AutoScaleMode = AutoScaleMode.Dpi;
             DoubleBuffered = true;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
             catch { }
@@ -719,3 +720,4 @@ namespace Wmt
         }
     }
 }
+

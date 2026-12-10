@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -111,6 +111,34 @@ namespace Wmt
         {
             if (view == null || view.Parent == null) return;
             AttachScroll(view.Parent, view);
+        }
+
+        /// <summary>Makes a TopDown FlowLayoutPanel's children track the available width.</summary>
+        public static void MakeResponsive(FlowLayoutPanel flow, int maxContentWidth)
+        {
+            if (flow == null) return;
+            EventHandler resize = delegate
+            {
+                int w = flow.ClientSize.Width - flow.Padding.Horizontal;
+                // leave room for vertical scrollbar when it appears
+                if (flow.VerticalScroll.Visible) w -= SystemInformation.VerticalScrollBarWidth;
+                w -= 4;
+                if (maxContentWidth > 0 && w > maxContentWidth) w = maxContentWidth;
+                if (w < 320) w = 320;
+                foreach (Control c in flow.Controls)
+                {
+                    if (c is Panel || c is Surface || c is TableLayoutPanel)
+                    {
+                        int target = w - c.Margin.Horizontal;
+                        if (target < 200) target = 200;
+                        if (c.Width != target) c.Width = target;
+                        if (c.MaximumSize.Width != 0) c.MaximumSize = new Size(target, c.MaximumSize.Height);
+                    }
+                }
+            };
+            flow.Layout += delegate { resize(flow, EventArgs.Empty); };
+            flow.SizeChanged += resize;
+            resize(flow, EventArgs.Empty);
         }
 
         public static string OsName()
@@ -1191,4 +1219,5 @@ namespace Wmt
         }
     }
 }
+
 

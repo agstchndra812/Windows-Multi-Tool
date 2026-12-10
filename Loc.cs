@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.7", "Versi 1.7");
+            A("app.version", "Version 1.7 (Hotfix)", "Versi 1.7 (Hotfix)");
             A("app.repo", "Visit Repository", "Kunjungi Repositori");
             A("app.admin", "Administrator", "Administrator");
 
@@ -194,7 +194,7 @@ A("nav.security", "Security", "Keamanan");
             A("info.noRam", "No memory module information available.", "Informasi modul memori tidak tersedia.");
             A("info.noGpu", "No graphics information available.", "Informasi grafis tidak tersedia.");
             A("info.noDisk", "No storage information available.", "Informasi penyimpanan tidak tersedia.");
-            A("info.ramLine", "{0}  •  {1} MHz  •  {2}", "{0}  •  {1} MHz  •  {2}");
+            A("info.ramLine", "{0}  â€¢  {1} MHz  â€¢  {2}", "{0}  â€¢  {1} MHz  â€¢  {2}");
             A("info.diskLine", "{0} GB free of {1} GB ({2}%)", "{0} GB tersedia dari {1} GB ({2}%)");
             A("info.diskUsed", "used", "terpakai");
             A("info.loaded", "System information loaded.", "Informasi sistem dimuat.");
@@ -296,3 +296,4 @@ A("tools.pagefileBad", "Maximum size must be greater than or equal to initial si
         }
     }
 }
+
