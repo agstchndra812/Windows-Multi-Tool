@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -40,7 +40,7 @@ namespace Wmt
             Font = Theme.Font(9.5f, false);
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(1060, 700);
-            MinimumSize = new Size(920, 580);
+            MinimumSize = new Size(760, 520);
             AutoScaleMode = AutoScaleMode.Dpi;
             DoubleBuffered = true;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
@@ -151,7 +151,13 @@ namespace Wmt
             sideLayout.Controls.Add(brand, 0, 0);
             sideLayout.Controls.Add(navList, 0, 1);
             sideLayout.Controls.Add(footer, 0, 2);
+            Panel sideBorder = new Panel();
+            sideBorder.Dock = DockStyle.Right;
+            sideBorder.Width = 1;
+            sideBorder.BackColor = Theme.Line;
+
             side.Controls.Add(sideLayout);
+            side.Controls.Add(sideBorder);
 
             TableLayoutPanel content = new TableLayoutPanel();
             content.Dock = DockStyle.Fill;
@@ -284,43 +290,25 @@ namespace Wmt
             page.ColumnCount = 1;
             page.RowCount = 3;
             page.BackColor = Theme.Bg;
-            page.Padding = new Padding(30, 22, 30, 18);
-            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+            page.Padding = new Padding(36, 28, 36, 24);
+            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
             page.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
             page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            TableLayoutPanel header = new TableLayoutPanel();
-            header.Dock = DockStyle.Fill;
-            header.ColumnCount = 2;
-            header.RowCount = 1;
-            header.BackColor = Theme.Bg;
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 12));
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-            Panel accent = new Panel();
-            accent.Dock = DockStyle.Fill;
-            accent.BackColor = Theme.Accent;
-            accent.Margin = new Padding(0, 11, 8, 11);
-
-            Label t = Theme.Label(title, 20f, true, Theme.Text);
+            Label t = Theme.Label(title, 19f, true, Theme.Text);
             t.Dock = DockStyle.Fill;
             t.TextAlign = ContentAlignment.MiddleLeft;
-
-            header.Controls.Add(accent, 0, 0);
-            header.Controls.Add(t, 1, 0);
 
             Label s = Theme.Label(subtitle, 9.5f, false, Theme.Muted);
             s.Dock = DockStyle.Fill;
             s.TextAlign = ContentAlignment.TopLeft;
-            s.Padding = new Padding(12, 0, 0, 0);
 
             body = new Panel();
             body.Dock = DockStyle.Fill;
             body.BackColor = Theme.Bg;
-            body.Padding = new Padding(0, 14, 0, 0);
+            body.Padding = new Padding(0, 18, 0, 0);
 
-            page.Controls.Add(header, 0, 0);
+            page.Controls.Add(t, 0, 0);
             page.Controls.Add(s, 0, 1);
             page.Controls.Add(body, 0, 2);
             return page;

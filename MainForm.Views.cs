@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -11,53 +11,68 @@ namespace Wmt
             Panel body;
             TableLayoutPanel page = Page(Loc.T("dash.title"), Loc.T("dash.sub"), out body);
 
+            Panel scroll = new Panel();
+            scroll.Dock = DockStyle.Fill;
+            scroll.AutoScroll = true;
+            scroll.BackColor = Theme.Bg;
+
             TableLayoutPanel cards = new TableLayoutPanel();
-            cards.Dock = DockStyle.Fill;
-            cards.ColumnCount = 3;
-            cards.RowCount = 2;
+            cards.Location = new Point(0, 0);
+            cards.ColumnCount = 2;
+            cards.RowCount = 3;
             cards.BackColor = Theme.Bg;
             cards.GrowStyle = TableLayoutPanelGrowStyle.FixedSize;
-            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333f));
-            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333f));
-            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.334f));
-            cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
-            cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
+            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
+            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
+            cards.Height = 124 * 3;
 
-            AddCard(cards, 0, 0, Loc.T("card.activate.title"), Loc.T("card.activate.desc"), Theme.Yellow, delegate { ShowView(ViewActivate); }, Theme.IconActivate);
-            AddCard(cards, 1, 0, Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Color.FromArgb(234, 88, 12), delegate { ShowView(ViewCtt); }, Theme.IconCtt);
-            AddCard(cards, 2, 0, Loc.T("card.repair.title"), Loc.T("card.repair.desc"), Theme.Accent, delegate { ShowView(ViewRepair); }, Theme.IconRepair);
-            AddCard(cards, 0, 1, Loc.T("card.cleaner.title"), Loc.T("card.cleaner.desc"), Theme.Green, delegate { ShowView(ViewCleaner); }, Theme.IconCleaner);
-            AddCard(cards, 1, 1, Loc.T("card.info.title"), Loc.T("card.info.desc"), Theme.Accent2, delegate { ShowView(ViewInfo); }, Theme.IconInfo);
-            AddCard(cards, 2, 1, Loc.T("card.tools.title"), Loc.T("card.tools.desc"), Theme.Pink, delegate { ShowView(ViewTools); }, Theme.IconTools);
+            AddCard(cards, 0, 0, Loc.T("card.activate.title"), Loc.T("card.activate.desc"), Theme.Text, delegate { ShowView(ViewActivate); }, Theme.IconActivate);
+            AddCard(cards, 1, 0, Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Theme.Text, delegate { ShowView(ViewCtt); }, Theme.IconCtt);
+            AddCard(cards, 0, 1, Loc.T("card.repair.title"), Loc.T("card.repair.desc"), Theme.Text, delegate { ShowView(ViewRepair); }, Theme.IconRepair);
+            AddCard(cards, 1, 1, Loc.T("card.cleaner.title"), Loc.T("card.cleaner.desc"), Theme.Text, delegate { ShowView(ViewCleaner); }, Theme.IconCleaner);
+            AddCard(cards, 0, 2, Loc.T("card.info.title"), Loc.T("card.info.desc"), Theme.Text, delegate { ShowView(ViewInfo); }, Theme.IconInfo);
+            AddCard(cards, 1, 2, Loc.T("card.tools.title"), Loc.T("card.tools.desc"), Theme.Text, delegate { ShowView(ViewTools); }, Theme.IconTools);
 
-            body.Controls.Add(cards);
+            scroll.Controls.Add(cards);
+            body.Controls.Add(scroll);
+            Theme.AttachScroll(body, scroll);
 
             EventHandler reflow = null;
             reflow = delegate
             {
-                int w = cards.ClientSize.Width;
-                int cols = w < 560 ? 1 : (w < 820 ? 2 : 3);
-                if (cards.ColumnCount == cols) return;
-                cards.SuspendLayout();
-                cards.ColumnCount = cols;
-                cards.ColumnStyles.Clear();
-                for (int i = 0; i < cols; i++) cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cols));
+                int w = scroll.ClientSize.Width - 12;
+                if (w < 260) w = 260;
+                int cols = w < 540 ? 1 : 2;
                 int rows = (int)Math.Ceiling(cards.Controls.Count / (double)cols);
-                cards.RowCount = rows;
-                cards.RowStyles.Clear();
-                for (int r = 0; r < rows; r++) cards.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / rows));
-                Control[] items = new Control[cards.Controls.Count];
-                cards.Controls.CopyTo(items, 0);
-                cards.Controls.Clear();
-                for (int i = 0; i < items.Length; i++)
+                int rowH = 124;
+
+                cards.SuspendLayout();
+                cards.Width = w;
+                cards.Height = rows * rowH;
+                if (cards.ColumnCount != cols)
                 {
-                    items[i].Margin = new Padding(0, 0, (i % cols == cols - 1) ? 0 : 12, 12);
-                    cards.Controls.Add(items[i], i % cols, i / cols);
+                    cards.ColumnCount = cols;
+                    cards.ColumnStyles.Clear();
+                    for (int i = 0; i < cols; i++) cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cols));
+                    cards.RowCount = rows;
+                    cards.RowStyles.Clear();
+                    for (int r = 0; r < rows; r++) cards.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
+                    Control[] items = new Control[cards.Controls.Count];
+                    cards.Controls.CopyTo(items, 0);
+                    cards.Controls.Clear();
+                    for (int i = 0; i < items.Length; i++)
+                    {
+                        items[i].Margin = new Padding(0, 0, (i % cols == cols - 1) ? 0 : 16, 16);
+                        cards.Controls.Add(items[i], i % cols, i / cols);
+                    }
                 }
                 cards.ResumeLayout();
             };
-            cards.SizeChanged += reflow;
-            reflow(cards, EventArgs.Empty);
+            scroll.SizeChanged += reflow;
+            reflow(scroll, EventArgs.Empty);
             return page;
         }
 
@@ -65,7 +80,7 @@ namespace Wmt
         {
             Card card = new Card(title, desc, accent, onClick, glyph);
             card.Dock = DockStyle.Fill;
-            card.Margin = new Padding(0, 0, 12, 12);
+            card.Margin = new Padding(0, 0, 16, 16);
             cards.Controls.Add(card, col, row);
         }
 

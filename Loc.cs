@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -38,7 +38,7 @@ A("nav.security", "Security", "Keamanan");
             A("nav.exit", "Exit", "Keluar");
 
             A("dash.title", "Dashboard", "Dasbor");
-            A("dash.sub", "Repair, clean, inspect, and tune your PC from one place.", "Perbaiki, bersihkan, periksa, dan atur PC Anda dari satu tempat.");
+            A("dash.sub", "Select a tool below to maintain or inspect your PC.", "Pilih alat di bawah untuk merawat atau memeriksa PC Anda.");
             A("dash.pick", "Choose a tool to get started.", "Pilih alat untuk memulai.");
             A("dash.hero.title", "Windows, tuned up.", "Windows, siap dipakai.");
             A("dash.hero.sub", "A modern control center for everyday maintenance.", "Pusat kendali modern untuk perawatan harian.");

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -9,59 +9,82 @@ namespace Wmt
 {
     internal static class Theme
     {
-        public static bool IsDark = true;
+        public static bool IsDark = false;
 
-        public static Color Bg = Color.FromArgb(24, 24, 27);
-        public static Color Side = Color.FromArgb(18, 18, 21);
-        public static Color Panel = Color.FromArgb(32, 32, 36);
-        public static Color PanelHover = Color.FromArgb(42, 42, 48);
-        public static Color PanelSoft = Color.FromArgb(28, 28, 32);
-        public static Color Accent = Color.FromArgb(59, 130, 246);
-        public static Color Accent2 = Color.FromArgb(99, 102, 241);
-        public static Color Green = Color.FromArgb(34, 197, 94);
-        public static Color Yellow = Color.FromArgb(234, 179, 8);
-        public static Color Red = Color.FromArgb(239, 68, 68);
-        public static Color Pink = Color.FromArgb(236, 72, 153);
-        public static Color Text = Color.FromArgb(244, 244, 245);
-        public static Color Muted = Color.FromArgb(161, 161, 170);
-        public static Color Line = Color.FromArgb(52, 52, 58);
+        public static Color Bg = Color.FromArgb(250, 250, 250);
+        public static Color Side = Color.FromArgb(244, 244, 245);
+        public static Color Panel = Color.FromArgb(255, 255, 255);
+        public static Color PanelHover = Color.FromArgb(249, 250, 251);
+        public static Color PanelSoft = Color.FromArgb(243, 244, 246);
+        public static Color Accent = Color.FromArgb(37, 99, 235);
+        public static Color Accent2 = Color.FromArgb(17, 24, 39);
+        public static Color Green = Color.FromArgb(22, 163, 74);
+        public static Color Yellow = Color.FromArgb(202, 138, 4);
+        public static Color Red = Color.FromArgb(220, 38, 38);
+        public static Color Pink = Color.FromArgb(219, 39, 119);
+        public static Color Text = Color.FromArgb(17, 24, 39);
+        public static Color Muted = Color.FromArgb(107, 114, 128);
+        public static Color Line = Color.FromArgb(229, 231, 235);
+
+        private static readonly string FontFamilyName = ResolveFontFamily();
+
+        private static string ResolveFontFamily()
+        {
+            try
+            {
+                using (InstalledFontCollection fonts = new InstalledFontCollection())
+                {
+                    bool hasInter = false;
+                    foreach (FontFamily ff in fonts.Families)
+                    {
+                        if (string.Equals(ff.Name, "Plus Jakarta Sans", StringComparison.OrdinalIgnoreCase))
+                            return "Plus Jakarta Sans";
+                        if (string.Equals(ff.Name, "Inter", StringComparison.OrdinalIgnoreCase))
+                            hasInter = true;
+                    }
+                    if (hasInter) return "Inter";
+                }
+            }
+            catch { }
+            return "Segoe UI";
+        }
 
         public static void Apply(bool isDark)
         {
             IsDark = isDark;
             if (isDark)
             {
-                Bg = Color.FromArgb(24, 24, 27);
-                Side = Color.FromArgb(18, 18, 21);
-                Panel = Color.FromArgb(32, 32, 36);
-                PanelHover = Color.FromArgb(42, 42, 48);
-                PanelSoft = Color.FromArgb(28, 28, 32);
-                Accent = Color.FromArgb(59, 130, 246);
-                Accent2 = Color.FromArgb(99, 102, 241);
+                Bg = Color.FromArgb(17, 17, 19);
+                Side = Color.FromArgb(12, 12, 14);
+                Panel = Color.FromArgb(24, 24, 27);
+                PanelHover = Color.FromArgb(32, 32, 36);
+                PanelSoft = Color.FromArgb(30, 30, 34);
+                Accent = Color.FromArgb(37, 99, 235);
+                Accent2 = Color.FromArgb(228, 228, 231);
                 Green = Color.FromArgb(34, 197, 94);
                 Yellow = Color.FromArgb(234, 179, 8);
                 Red = Color.FromArgb(239, 68, 68);
                 Pink = Color.FromArgb(236, 72, 153);
-                Text = Color.FromArgb(244, 244, 245);
+                Text = Color.FromArgb(250, 250, 250);
                 Muted = Color.FromArgb(161, 161, 170);
-                Line = Color.FromArgb(52, 52, 58);
+                Line = Color.FromArgb(39, 39, 42);
             }
             else
             {
-                Bg = Color.FromArgb(248, 249, 250);
-                Side = Color.FromArgb(241, 243, 245);
+                Bg = Color.FromArgb(250, 250, 250);
+                Side = Color.FromArgb(244, 244, 245);
                 Panel = Color.FromArgb(255, 255, 255);
-                PanelHover = Color.FromArgb(243, 244, 246);
-                PanelSoft = Color.FromArgb(244, 245, 247);
+                PanelHover = Color.FromArgb(249, 250, 251);
+                PanelSoft = Color.FromArgb(243, 244, 246);
                 Accent = Color.FromArgb(37, 99, 235);
-                Accent2 = Color.FromArgb(79, 70, 229);
+                Accent2 = Color.FromArgb(17, 24, 39);
                 Green = Color.FromArgb(22, 163, 74);
                 Yellow = Color.FromArgb(202, 138, 4);
                 Red = Color.FromArgb(220, 38, 38);
                 Pink = Color.FromArgb(219, 39, 119);
-                Text = Color.FromArgb(24, 24, 27);
-                Muted = Color.FromArgb(113, 113, 122);
-                Line = Color.FromArgb(228, 228, 231);
+                Text = Color.FromArgb(17, 24, 39);
+                Muted = Color.FromArgb(107, 114, 128);
+                Line = Color.FromArgb(229, 231, 235);
             }
         }
 
@@ -113,12 +136,125 @@ namespace Wmt
 
         public static Font Font(float size, bool bold)
         {
-            return new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point);
+            return new Font(FontFamilyName, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point);
         }
 
         public static Font IconFont(float size)
         {
             return new Font("Segoe MDL2 Assets", size, FontStyle.Regular, GraphicsUnit.Point);
+        }
+
+        public static void DrawLucideIcon(Graphics g, string glyph, Rectangle bounds, Color color, float strokeWidth = 1.5f)
+        {
+            if (string.IsNullOrEmpty(glyph)) return;
+            float size = Math.Min(bounds.Width, bounds.Height);
+            float cx = bounds.X + bounds.Width / 2f;
+            float cy = bounds.Y + bounds.Height / 2f;
+            float r = size * 0.36f;
+
+            using (Pen pen = new Pen(color, strokeWidth))
+            {
+                pen.StartCap = LineCap.Round;
+                pen.EndCap = LineCap.Round;
+                pen.LineJoin = LineJoin.Round;
+
+                if (glyph == IconDashboard)
+                {
+                    float w = r * 0.85f;
+                    float gap = r * 0.25f;
+                    g.DrawRectangle(pen, cx - w - gap * 0.5f, cy - w - gap * 0.5f, w, w);
+                    g.DrawRectangle(pen, cx + gap * 0.5f, cy - w - gap * 0.5f, w, w);
+                    g.DrawRectangle(pen, cx - w - gap * 0.5f, cy + gap * 0.5f, w, w);
+                    g.DrawRectangle(pen, cx + gap * 0.5f, cy + gap * 0.5f, w, w);
+                }
+                else if (glyph == IconActivate)
+                {
+                    // Key icon
+                    g.DrawEllipse(pen, cx - r * 0.9f, cy - r * 0.55f, r * 0.9f, r * 0.9f);
+                    g.DrawLine(pen, cx, cy - r * 0.1f, cx + r * 0.9f, cy - r * 0.1f);
+                    g.DrawLine(pen, cx + r * 0.55f, cy - r * 0.1f, cx + r * 0.55f, cy + r * 0.35f);
+                    g.DrawLine(pen, cx + r * 0.85f, cy - r * 0.1f, cx + r * 0.85f, cy + r * 0.35f);
+                }
+                else if (glyph == IconCtt)
+                {
+                    // Sliders icon
+                    g.DrawLine(pen, cx - r, cy - r * 0.55f, cx + r, cy - r * 0.55f);
+                    g.DrawLine(pen, cx - r, cy, cx + r, cy);
+                    g.DrawLine(pen, cx - r, cy + r * 0.55f, cx + r, cy + r * 0.55f);
+                    g.DrawEllipse(pen, cx - r * 0.45f, cy - r * 0.78f, r * 0.46f, r * 0.46f);
+                    g.DrawEllipse(pen, cx + r * 0.15f, cy - r * 0.23f, r * 0.46f, r * 0.46f);
+                    g.DrawEllipse(pen, cx - r * 0.25f, cy + r * 0.32f, r * 0.46f, r * 0.46f);
+                }
+                else if (glyph == IconRepair)
+                {
+                    // Wrench / check-circle icon
+                    g.DrawEllipse(pen, cx - r, cy - r, r * 2f, r * 2f);
+                    g.DrawLines(pen, new PointF[] {
+                        new PointF(cx - r * 0.45f, cy + r * 0.05f),
+                        new PointF(cx - r * 0.1f, cy + r * 0.4f),
+                        new PointF(cx + r * 0.5f, cy - r * 0.35f)
+                    });
+                }
+                else if (glyph == IconCleaner)
+                {
+                    // Trash icon
+                    g.DrawLine(pen, cx - r * 0.85f, cy - r * 0.55f, cx + r * 0.85f, cy - r * 0.55f);
+                    g.DrawLine(pen, cx - r * 0.35f, cy - r * 0.55f, cx - r * 0.35f, cy - r * 0.85f);
+                    g.DrawLine(pen, cx - r * 0.35f, cy - r * 0.85f, cx + r * 0.35f, cy - r * 0.85f);
+                    g.DrawLine(pen, cx + r * 0.35f, cy - r * 0.85f, cx + r * 0.35f, cy - r * 0.55f);
+                    g.DrawRectangle(pen, cx - r * 0.65f, cy - r * 0.55f, r * 1.3f, r * 1.45f);
+                }
+                else if (glyph == IconInfo)
+                {
+                    // Info circle
+                    g.DrawEllipse(pen, cx - r, cy - r, r * 2f, r * 2f);
+                    g.DrawLine(pen, cx, cy - r * 0.1f, cx, cy + r * 0.55f);
+                    g.DrawLine(pen, cx, cy - r * 0.48f, cx, cy - r * 0.44f);
+                }
+                else if (glyph == IconTools)
+                {
+                    // Terminal / command box
+                    g.DrawRectangle(pen, cx - r, cy - r * 0.8f, r * 2f, r * 1.6f);
+                    g.DrawLines(pen, new PointF[] {
+                        new PointF(cx - r * 0.55f, cy - r * 0.3f),
+                        new PointF(cx - r * 0.15f, cy),
+                        new PointF(cx - r * 0.55f, cy + r * 0.3f)
+                    });
+                    g.DrawLine(pen, cx + r * 0.05f, cy + r * 0.3f, cx + r * 0.55f, cy + r * 0.3f);
+                }
+                else if (glyph == IconOptimizer)
+                {
+                    // Activity / gauge line
+                    g.DrawLines(pen, new PointF[] {
+                        new PointF(cx - r, cy),
+                        new PointF(cx - r * 0.45f, cy),
+                        new PointF(cx - r * 0.15f, cy - r * 0.75f),
+                        new PointF(cx + r * 0.2f, cy + r * 0.75f),
+                        new PointF(cx + r * 0.5f, cy),
+                        new PointF(cx + r, cy)
+                    });
+                }
+                else if (glyph == IconSecurity)
+                {
+                    // Shield
+                    g.DrawPolygon(pen, new PointF[] {
+                        new PointF(cx, cy - r),
+                        new PointF(cx + r * 0.85f, cy - r * 0.6f),
+                        new PointF(cx + r * 0.75f, cy + r * 0.3f),
+                        new PointF(cx, cy + r),
+                        new PointF(cx - r * 0.75f, cy + r * 0.3f),
+                        new PointF(cx - r * 0.85f, cy - r * 0.6f)
+                    });
+                }
+                else if (glyph == IconChevron)
+                {
+                    g.DrawLines(pen, new PointF[] {
+                        new PointF(cx - r * 0.3f, cy - r * 0.6f),
+                        new PointF(cx + r * 0.35f, cy),
+                        new PointF(cx - r * 0.3f, cy + r * 0.6f)
+                    });
+                }
+            }
         }
 
         public static FlatButton Flat(string text, Color accent)
@@ -510,18 +646,33 @@ namespace Wmt
             g.Clear(parent);
 
             Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            double tint = !Enabled ? 0.05 : (down ? 0.40 : (hover ? 0.28 : 0.16));
-            Color fill = Theme.Blend(Theme.Panel, AccentColor, tint);
-            if (down) fill = Theme.Blend(Theme.Panel, AccentColor, 0.45);
-            Color border = Theme.Blend(Theme.Line, AccentColor, Enabled ? (hover ? 0.75 : 0.40) : 0.15);
+            bool isPrimary = AccentColor.ToArgb() == Theme.Accent.ToArgb();
+            bool isDanger = AccentColor.ToArgb() == Theme.Red.ToArgb();
 
-            using (GraphicsPath path = Theme.Round(rect, 11))
+            Color fill;
+            Color border;
+            Color text;
+            if (isPrimary)
+            {
+                fill = !Enabled ? Theme.Blend(Theme.PanelSoft, Theme.Accent, 0.35)
+                    : (down ? Theme.Blend(Theme.Accent, Color.Black, 0.15)
+                    : (hover ? Theme.Blend(Theme.Accent, Color.Black, 0.08) : Theme.Accent));
+                border = fill;
+                text = Color.White;
+            }
+            else
+            {
+                fill = !Enabled ? Theme.PanelSoft : (down ? Theme.PanelSoft : (hover ? Theme.PanelHover : Theme.Panel));
+                border = isDanger && hover ? Theme.Red : Theme.Line;
+                text = !Enabled ? Theme.Muted : (isDanger ? Theme.Red : Theme.Text);
+            }
+
+            using (GraphicsPath path = Theme.Round(rect, 8))
             {
                 using (SolidBrush brush = new SolidBrush(fill)) g.FillPath(brush, path);
                 using (Pen pen = new Pen(border)) g.DrawPath(pen, path);
             }
 
-            Color text = Enabled ? Theme.Text : Theme.Blend(Theme.Muted, Theme.Panel, 0.35);
             TextRenderer.DrawText(g, Text, Font, rect, text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
@@ -575,46 +726,28 @@ namespace Wmt
             g.Clear(parent);
 
             Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            if (Active || hover)
-            {
-                Color fill;
-                if (Active)
-                {
-                    using (LinearGradientBrush brush = new LinearGradientBrush(rect,
-                        Theme.Blend(Theme.Side, Theme.Accent2, 0.30),
-                        Theme.Blend(Theme.Side, Theme.Accent, 0.16), 0f))
-                    {
-                        using (GraphicsPath path = Theme.Round(rect, 11)) g.FillPath(brush, path);
-                    }
-                    fill = Theme.Blend(Theme.Line, Theme.Accent, 0.55);
-                }
-                else
-                {
-                    fill = Theme.Blend(Theme.Line, Theme.Accent, 0.15);
-                    using (SolidBrush brush = new SolidBrush(Theme.Blend(Theme.Side, Theme.Accent, 0.07)))
-                    using (GraphicsPath path = Theme.Round(rect, 11)) g.FillPath(brush, path);
-                }
-                using (Pen pen = new Pen(fill))
-                using (GraphicsPath path = Theme.Round(rect, 11)) g.DrawPath(pen, path);
-            }
-
             if (Active)
             {
-                Rectangle bar = new Rectangle(0, (Height - 18) / 2, 3, 18);
+                using (GraphicsPath path = Theme.Round(rect, 8))
+                {
+                    using (SolidBrush brush = new SolidBrush(Theme.Panel)) g.FillPath(brush, path);
+                    using (Pen pen = new Pen(Theme.Line)) g.DrawPath(pen, path);
+                }
+                Rectangle bar = new Rectangle(0, (Height - 16) / 2, 3, 16);
                 using (SolidBrush brush = new SolidBrush(Theme.Accent))
                 using (GraphicsPath path = Theme.Round(bar, 2)) g.FillPath(brush, path);
             }
-
-            Rectangle iconRect = new Rectangle(15, 0, 24, Height);
-            using (Font icon = Theme.IconFont(12f))
+            else if (hover)
             {
-                TextRenderer.DrawText(g, Glyph, icon, iconRect,
-                    Active ? Theme.Accent : Theme.Muted,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
-                    TextFormatFlags.NoPrefix);
+                using (GraphicsPath path = Theme.Round(rect, 8))
+                using (SolidBrush brush = new SolidBrush(Theme.Blend(Theme.Side, Theme.Text, 0.04)))
+                    g.FillPath(brush, path);
             }
 
-            Rectangle textRect = new Rectangle(46, 0, Width - 56, Height);
+            Rectangle iconRect = new Rectangle(14, 0, 20, Height);
+            Theme.DrawLucideIcon(g, Glyph, iconRect, Active ? Theme.Accent : (hover ? Theme.Text : Theme.Muted), 1.5f);
+
+            Rectangle textRect = new Rectangle(42, 0, Width - 52, Height);
             TextRenderer.DrawText(g, Text, Font, textRect,
                 Active ? Theme.Text : (hover ? Theme.Text : Theme.Muted),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
@@ -674,71 +807,58 @@ namespace Wmt
 
             g.Clear(Parent != null ? Parent.BackColor : Theme.Side);
             Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (GraphicsPath path = Theme.Round(rect, 18))
+            using (GraphicsPath path = Theme.Round(rect, 10))
             {
-                using (LinearGradientBrush brush = new LinearGradientBrush(rect,
-                    Theme.Blend(Theme.Side, Theme.Accent2, 0.55),
-                    Theme.Blend(Theme.Side, Theme.Accent, 0.30), 25f))
-                {
-                    g.FillPath(brush, path);
-                }
-                using (Pen pen = new Pen(Theme.Blend(Theme.Line, Theme.Accent, 0.30))) g.DrawPath(pen, path);
+                using (SolidBrush brush = new SolidBrush(Theme.Panel)) g.FillPath(brush, path);
+                using (Pen pen = new Pen(Theme.Line)) g.DrawPath(pen, path);
             }
 
-            using (SolidBrush glow = new SolidBrush(Theme.WithAlpha(Color.White, 14)))
-            {
-                g.FillEllipse(glow, Width - 86, -40, 150, 150);
-                g.FillEllipse(glow, Width - 52, 58, 96, 96);
-            }
-
-            Rectangle logo = new Rectangle(18, 18, 46, 46);
-            using (GraphicsPath path = Theme.Round(logo, 14))
-            {
-                using (LinearGradientBrush brush = new LinearGradientBrush(logo, Theme.Accent, Theme.Accent2, 45f))
-                    g.FillPath(brush, path);
-            }
-            using (Font mark = Theme.Font(18f, true))
+            Rectangle logo = new Rectangle(16, 16, 40, 40);
+            using (GraphicsPath path = Theme.Round(logo, 8))
+            using (SolidBrush brush = new SolidBrush(Theme.IsDark ? Theme.Accent : Theme.Text))
+                g.FillPath(brush, path);
+            using (Font mark = Theme.Font(15f, true))
             {
                 TextRenderer.DrawText(g, "W", mark, logo, Color.White,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
 
-            using (Font eyebrow = Theme.Font(7.5f, true))
-                TextRenderer.DrawText(g, "WINDOWS", eyebrow, new Point(76, 20), Theme.WithAlpha(Color.White, 175));
-            using (Font title = Theme.Font(15f, true))
-                TextRenderer.DrawText(g, "MULTI TOOL", title, new Point(74, 34), Color.White);
+            using (Font eyebrow = Theme.Font(7.25f, true))
+                TextRenderer.DrawText(g, "WINDOWS", eyebrow, new Point(66, 17), Theme.Muted);
+            using (Font title = Theme.Font(13f, true))
+                TextRenderer.DrawText(g, "MULTI TOOL", title, new Point(65, 31), Theme.Text);
             using (Font by = Theme.Font(8f, false))
-                TextRenderer.DrawText(g, Loc.T("app.by"), by, new Point(76, 60), Theme.WithAlpha(Color.White, 170));
+                TextRenderer.DrawText(g, Loc.T("app.by"), by, new Point(66, 54), Theme.Muted);
 
             string version = Loc.T("app.version");
             int versionWidth;
-            using (Font ver = Theme.Font(8f, true))
+            using (Font ver = Theme.Font(7.75f, true))
             {
-                versionWidth = TextRenderer.MeasureText(g, version, ver).Width + 22;
-                Rectangle pill = new Rectangle(18, 82, versionWidth, 23);
-                using (GraphicsPath path = Theme.Round(pill, 11))
+                versionWidth = TextRenderer.MeasureText(g, version, ver).Width + 18;
+                Rectangle pill = new Rectangle(16, 78, versionWidth, 22);
+                using (GraphicsPath path = Theme.Round(pill, 6))
                 {
-                    using (SolidBrush brush = new SolidBrush(Theme.WithAlpha(Color.White, 22))) g.FillPath(brush, path);
-                    using (Pen pen = new Pen(Theme.WithAlpha(Color.White, 34))) g.DrawPath(pen, path);
+                    using (SolidBrush brush = new SolidBrush(Theme.PanelSoft)) g.FillPath(brush, path);
+                    using (Pen pen = new Pen(Theme.Line)) g.DrawPath(pen, path);
                 }
-                TextRenderer.DrawText(g, version, ver, pill, Theme.WithAlpha(Color.White, 230),
+                TextRenderer.DrawText(g, version, ver, pill, Theme.Muted,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
 
-            repoRect = new Rectangle(14, 114, Width - 28, 30);
+            repoRect = new Rectangle(16, 110, Width - 32, 26);
             string repoText = Loc.T("app.repo") + "  \u2197";
             int repoTextWidth;
-            using (Font link = Theme.Font(8.5f, true))
+            using (Font link = Theme.Font(8.25f, true))
             {
-                Color color = repoHover ? Color.White : Theme.WithAlpha(Color.White, 195);
+                Color color = repoHover ? Theme.Accent : Theme.Muted;
                 TextRenderer.DrawText(g, repoText, link, repoRect, color,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                 repoTextWidth = TextRenderer.MeasureText(g, repoText, link).Width;
             }
             if (repoHover)
             {
-                using (Pen pen = new Pen(Theme.WithAlpha(Color.White, 90)))
-                    g.DrawLine(pen, repoRect.Left, repoRect.Bottom - 6, repoRect.Left + Math.Min(repoRect.Width, repoTextWidth), repoRect.Bottom - 6);
+                using (Pen pen = new Pen(Theme.Accent))
+                    g.DrawLine(pen, repoRect.Left, repoRect.Bottom - 4, repoRect.Left + Math.Min(repoRect.Width, repoTextWidth), repoRect.Bottom - 4);
             }
         }
     }
@@ -870,48 +990,37 @@ namespace Wmt
 
             g.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
             Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            Color fill = hover ? Theme.Blend(Theme.PanelHover, accent, 0.10) : Theme.Panel;
-            Color border = hover ? Theme.Blend(Theme.Line, accent, 0.75) : Theme.Blend(Theme.Line, accent, 0.16);
-            using (GraphicsPath path = Theme.Round(rect, 16))
+            Color fill = hover ? Theme.PanelHover : Theme.Panel;
+            Color border = hover ? Theme.Blend(Theme.Line, Theme.Text, 0.20) : Theme.Line;
+            using (GraphicsPath path = Theme.Round(rect, 10))
             {
                 using (SolidBrush brush = new SolidBrush(fill)) g.FillPath(brush, path);
                 using (Pen pen = new Pen(border)) g.DrawPath(pen, path);
             }
 
-            Rectangle badge = new Rectangle(20, 22, 46, 46);
-            using (GraphicsPath path = Theme.Round(badge, 14))
+            Rectangle badge = new Rectangle(20, 22, 42, 42);
+            using (GraphicsPath path = Theme.Round(badge, 8))
             {
-                using (SolidBrush brush = new SolidBrush(Theme.Blend(Theme.Panel, accent, hover ? 0.30 : 0.20)))
+                using (SolidBrush brush = new SolidBrush(Theme.PanelSoft))
                     g.FillPath(brush, path);
-                using (Pen pen = new Pen(Theme.Blend(Theme.Line, accent, 0.45))) g.DrawPath(pen, path);
+                using (Pen pen = new Pen(Theme.Line)) g.DrawPath(pen, path);
             }
-            if (!string.IsNullOrEmpty(glyph))
-            {
-                using (Font icon = Theme.IconFont(16f))
-                {
-                    TextRenderer.DrawText(g, glyph, icon, badge, accent,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                }
-            }
+            Theme.DrawLucideIcon(g, glyph, badge, hover ? Theme.Accent : Theme.Text, 1.5f);
 
-            using (Font bold = Theme.Font(10.5f, true))
+            using (Font bold = Theme.Font(10.25f, true))
             {
-                TextRenderer.DrawText(g, title, bold, new Rectangle(78, 22, Width - 104, 22), Theme.Text,
+                TextRenderer.DrawText(g, title, bold, new Rectangle(76, 20, Width - 108, 22), Theme.Text,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
             using (Font body = Theme.Font(8.75f, false))
             {
-                TextRenderer.DrawText(g, description, body, new Rectangle(80, 50, Width - 104, 52), Theme.Muted,
+                TextRenderer.DrawText(g, description, body, new Rectangle(76, 46, Width - 108, Math.Max(40, Height - 62)), Theme.Muted,
                     TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
             }
 
             if (hover)
             {
-                using (Font chevron = Theme.IconFont(10f))
-                {
-                    TextRenderer.DrawText(g, Theme.IconChevron, chevron, new Rectangle(Width - 42, 20, 22, 22), accent,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                }
+                Theme.DrawLucideIcon(g, Theme.IconChevron, new Rectangle(Width - 36, 22, 18, 18), Theme.Muted, 1.5f);
             }
         }
     }
@@ -937,21 +1046,10 @@ namespace Wmt
             g.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
 
             Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            Color border = AccentStripe.IsEmpty
-                ? Theme.Line
-                : Theme.Blend(Theme.Line, AccentStripe, 0.28);
-            using (GraphicsPath path = Theme.Round(rect, Radius))
+            using (GraphicsPath path = Theme.Round(rect, 10))
             {
                 using (SolidBrush brush = new SolidBrush(FillColor)) g.FillPath(brush, path);
-                using (Pen pen = new Pen(border)) g.DrawPath(pen, path);
-            }
-
-            if (!AccentStripe.IsEmpty && Height > 36)
-            {
-                Rectangle bar = new Rectangle(1, 16, 3, Height - 32);
-                using (GraphicsPath path = Theme.Round(bar, 2))
-                using (SolidBrush brush = new SolidBrush(AccentStripe))
-                    g.FillPath(brush, path);
+                using (Pen pen = new Pen(Theme.Line)) g.DrawPath(pen, path);
             }
         }
     }

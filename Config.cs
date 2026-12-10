@@ -18,7 +18,7 @@ namespace Wmt
 
         public static void Load()
         {
-            bool isDark = true;
+            bool isDark = false;
             int lang = 0;
 
             try
