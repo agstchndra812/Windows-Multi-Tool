@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
@@ -18,7 +18,6 @@ namespace Wmt
 
     public partial class MainForm
     {
-        private FlowLayoutPanel telemetryFlow;
         private List<TelemetryTweak> tweaks;
         private List<Label> tweakStatusLabels;
 
@@ -372,3 +371,5 @@ namespace Wmt
         }
     }
 }
+
+

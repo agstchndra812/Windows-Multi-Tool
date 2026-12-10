@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Net;
@@ -23,7 +23,6 @@ namespace Wmt
     public partial class MainForm
     {
         private FlowLayoutPanel networkFlow;
-        private RichTextBox networkLog;
         private SlimBar networkBar;
         private Label networkLabel;
 
@@ -203,7 +202,7 @@ namespace Wmt
                     if (nic.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
                     if (nic.NetworkInterfaceType == NetworkInterfaceType.Tunnel) continue;
                     AdapterInfo a = new AdapterInfo();
-                    a.Name = nic.Name + " — " + nic.Description;
+                    a.Name = nic.Name + " â€” " + nic.Description;
                     a.Up = nic.OperationalStatus == OperationalStatus.Up;
                     a.Mac = nic.GetPhysicalAddress().ToString();
                     if (a.Mac.Length == 12)
@@ -265,3 +264,4 @@ namespace Wmt
         }
     }
 }
+

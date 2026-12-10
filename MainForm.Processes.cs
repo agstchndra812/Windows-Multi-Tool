@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -11,7 +11,6 @@ namespace Wmt
     public partial class MainForm
     {
         private ListView processList;
-        private System.Windows.Forms.Timer procRefreshTimer;
 
         private Control BuildProcesses()
         {
@@ -149,3 +148,4 @@ namespace Wmt
         }
     }
 }
+

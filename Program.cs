@@ -100,9 +100,19 @@ namespace Wmt
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += delegate(object sender, System.Threading.ThreadExceptionEventArgs e)
             {
-                MessageBox.Show(e.Exception.Message, "Windows Multi Tool", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                try { MessageBox.Show(e.Exception.ToString(), "Windows Multi Tool", MessageBoxButtons.OK, MessageBoxIcon.Error); } catch { }
+            };
+            AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs e)
+            {
+                try
+                {
+                    Exception ex = e.ExceptionObject as Exception;
+                    MessageBox.Show(ex != null ? ex.ToString() : e.ExceptionObject.ToString(), "Windows Multi Tool", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                catch { }
             };
             Application.Run(new MainForm());
         }
