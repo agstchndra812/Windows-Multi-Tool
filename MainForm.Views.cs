@@ -44,6 +44,7 @@ namespace Wmt
             AddCard(cards, 1, 4, Loc.T("card.hosts.title"), Loc.T("card.hosts.desc"), Theme.Text, delegate { ShowView(ViewHosts); }, Theme.IconHosts);
             AddCard(cards, 0, 5, Loc.T("card.envvars.title"), Loc.T("card.envvars.desc"), Theme.Text, delegate { ShowView(ViewEnvVars); }, Theme.IconEnvVars);
             AddCard(cards, 1, 5, Loc.T("card.telemetry.title"), Loc.T("card.telemetry.desc"), Theme.Text, delegate { ShowView(ViewTelemetry); }, Theme.IconTelemetry);
+            scroll.Controls.Add(cards);
             body.Controls.Add(scroll);
             Theme.AttachScroll(body, scroll);
 
