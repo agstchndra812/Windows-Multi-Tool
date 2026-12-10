@@ -31,7 +31,6 @@ namespace Wmt
             A("nav.info", "System Information", "Informasi Sistem");
             A("nav.tools", "System Tools", "Alat Sistem");
 A("nav.optimizer", "Optimizer", "Optimizer");
-A("nav.security", "Security", "Keamanan");
             A("nav.lang", "Bahasa Indonesia", "English");
             A("nav.theme.dark", "Dark Theme", "Tema Gelap");
             A("nav.theme.light", "Light Theme", "Tema Terang");
@@ -202,7 +201,7 @@ A("nav.security", "Security", "Keamanan");
             A("info.loaded", "System information loaded.", "Informasi sistem dimuat.");
 
             A("tools.title", "System Tools", "Alat Sistem");
-            A("tools.sub", "Firmware restart, Windows Update & Defender, cleanup, shutdown timer.", "Restart firmware, Windows Update & Defender, pembersihan, timer shutdown.");
+            A("tools.sub", "Firmware restart, Windows Update, cleanup, shutdown timer.", "Restart firmware, Windows Update, pembersihan, timer shutdown.");
             A("tools.bios", "Restart to BIOS / UEFI", "Restart ke BIOS / UEFI");
             A("tools.biosDesc", "Restart the PC and open firmware settings on next boot (UEFI only).", "Restart PC dan buka pengaturan firmware saat boot berikutnya (hanya UEFI).");
             A("tools.biosConfirm", "Restart now and open BIOS/UEFI settings?\n\nPlease save your work first.", "Restart sekarang dan buka pengaturan BIOS/UEFI?\n\nSimpan pekerjaan Anda terlebih dahulu.");
@@ -249,12 +248,6 @@ A("nav.security", "Security", "Keamanan");
             A("tools.enableUpdateOk", "Windows Update service enabled.", "Layanan Windows Update diaktifkan.");
             A("tools.enableUpdateFail", "Could not enable Windows Update. Run as administrator.", "Tidak bisa mengaktifkan Windows Update. Jalankan sebagai administrator.");
 
-            A("tools.disableDefender", "Disable Defender", "Nonaktifkan Defender");
-            A("tools.disableDefenderDesc", "Turn off Microsoft Defender real-time protection, cloud protection, and tamper protection.", "Matikan proteksi real-time, proteksi cloud, dan tamper protection Microsoft Defender.");
-            A("tools.disableDefenderConfirm", "Disable Microsoft Defender?\n\nThis turns off real-time protection, cloud protection, and tamper protection, leaving your PC less safe. Continue?", "Nonaktifkan Microsoft Defender?\n\nIni mematikan proteksi real-time, proteksi cloud, dan tamper protection, membuat PC Anda kurang aman. Lanjutkan?");
-            A("tools.disableDefenderOk", "Microsoft Defender protections disabled.", "Proteksi Microsoft Defender dimatikan.");
-            A("tools.disableDefenderFail", "Could not disable Defender. Turn off Tamper Protection in Windows Security first, then run as administrator.", "Tidak bisa menonaktifkan Defender. Matikan Tamper Protection di Keamanan Windows terlebih dahulu, lalu jalankan sebagai administrator.");
-
             A("tools.cleanRam", "Clean RAM", "Bersihkan RAM");
             A("tools.cleanRamDesc", "Trim working sets and free unused memory.", "Rampingkan working set dan kosongkan memori tidak terpakai.");
             A("tools.cleanRamOk", "RAM cleaned.", "RAM dibersihkan.");
@@ -267,8 +260,6 @@ A("nav.security", "Security", "Keamanan");
 
 A("optimizer.title", "Optimizer", "Optimizer");
 A("optimizer.sub", "Clean memory and tune virtual RAM / pagefile.", "Bersihkan memori dan atur virtual RAM / pagefile.");
-A("security.title", "Security", "Keamanan");
-A("security.sub", "Control Windows security protections.", "Kelola proteksi keamanan Windows.");
 
 A("tools.pagefile", "Virtual RAM (Pagefile)", "Virtual RAM (Pagefile)");
 A("tools.pagefileDesc", "Let Windows manage the pagefile, or set a custom initial and maximum size in MB.", "Biarkan Windows mengelola pagefile, atau atur ukuran awal dan maksimum kustom dalam MB.");
