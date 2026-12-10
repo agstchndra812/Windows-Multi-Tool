@@ -9,20 +9,61 @@ namespace Wmt
 {
     internal static class Theme
     {
-        public static readonly Color Bg = Color.FromArgb(8, 13, 24);
-        public static readonly Color Side = Color.FromArgb(11, 18, 32);
-        public static readonly Color Panel = Color.FromArgb(18, 27, 44);
-        public static readonly Color PanelHover = Color.FromArgb(27, 39, 62);
-        public static readonly Color PanelSoft = Color.FromArgb(22, 33, 53);
-        public static readonly Color Accent = Color.FromArgb(56, 189, 248);
-        public static readonly Color Accent2 = Color.FromArgb(129, 140, 248);
-        public static readonly Color Green = Color.FromArgb(52, 211, 153);
-        public static readonly Color Yellow = Color.FromArgb(251, 191, 36);
-        public static readonly Color Red = Color.FromArgb(248, 113, 113);
-        public static readonly Color Pink = Color.FromArgb(244, 114, 182);
-        public static readonly Color Text = Color.FromArgb(233, 239, 249);
-        public static readonly Color Muted = Color.FromArgb(146, 163, 187);
-        public static readonly Color Line = Color.FromArgb(38, 52, 78);
+        public static bool IsDark = true;
+
+        public static Color Bg = Color.FromArgb(24, 24, 27);
+        public static Color Side = Color.FromArgb(18, 18, 21);
+        public static Color Panel = Color.FromArgb(32, 32, 36);
+        public static Color PanelHover = Color.FromArgb(42, 42, 48);
+        public static Color PanelSoft = Color.FromArgb(28, 28, 32);
+        public static Color Accent = Color.FromArgb(59, 130, 246);
+        public static Color Accent2 = Color.FromArgb(99, 102, 241);
+        public static Color Green = Color.FromArgb(34, 197, 94);
+        public static Color Yellow = Color.FromArgb(234, 179, 8);
+        public static Color Red = Color.FromArgb(239, 68, 68);
+        public static Color Pink = Color.FromArgb(236, 72, 153);
+        public static Color Text = Color.FromArgb(244, 244, 245);
+        public static Color Muted = Color.FromArgb(161, 161, 170);
+        public static Color Line = Color.FromArgb(52, 52, 58);
+
+        public static void Apply(bool isDark)
+        {
+            IsDark = isDark;
+            if (isDark)
+            {
+                Bg = Color.FromArgb(24, 24, 27);
+                Side = Color.FromArgb(18, 18, 21);
+                Panel = Color.FromArgb(32, 32, 36);
+                PanelHover = Color.FromArgb(42, 42, 48);
+                PanelSoft = Color.FromArgb(28, 28, 32);
+                Accent = Color.FromArgb(59, 130, 246);
+                Accent2 = Color.FromArgb(99, 102, 241);
+                Green = Color.FromArgb(34, 197, 94);
+                Yellow = Color.FromArgb(234, 179, 8);
+                Red = Color.FromArgb(239, 68, 68);
+                Pink = Color.FromArgb(236, 72, 153);
+                Text = Color.FromArgb(244, 244, 245);
+                Muted = Color.FromArgb(161, 161, 170);
+                Line = Color.FromArgb(52, 52, 58);
+            }
+            else
+            {
+                Bg = Color.FromArgb(248, 249, 250);
+                Side = Color.FromArgb(241, 243, 245);
+                Panel = Color.FromArgb(255, 255, 255);
+                PanelHover = Color.FromArgb(243, 244, 246);
+                PanelSoft = Color.FromArgb(244, 245, 247);
+                Accent = Color.FromArgb(37, 99, 235);
+                Accent2 = Color.FromArgb(79, 70, 229);
+                Green = Color.FromArgb(22, 163, 74);
+                Yellow = Color.FromArgb(202, 138, 4);
+                Red = Color.FromArgb(220, 38, 38);
+                Pink = Color.FromArgb(219, 39, 119);
+                Text = Color.FromArgb(24, 24, 27);
+                Muted = Color.FromArgb(113, 113, 122);
+                Line = Color.FromArgb(228, 228, 231);
+            }
+        }
 
         public const string IconDashboard = "\uE80F";
         public const string IconActivate = "\uE72E";

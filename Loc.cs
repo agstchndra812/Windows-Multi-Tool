@@ -19,7 +19,7 @@ namespace Wmt
         {
             A("app.title", "Windows Multi Tool", "Windows Multi Tool");
             A("app.by", "by Miaw - GUI Edition", "oleh Miaw - Edisi GUI");
-            A("app.version", "Version 1.7 (Hotfix)", "Versi 1.7 (Hotfix)");
+            A("app.version", "Version 1.8", "Versi 1.8");
             A("app.repo", "Visit Repository", "Kunjungi Repositori");
             A("app.admin", "Administrator", "Administrator");
 
@@ -33,6 +33,8 @@ namespace Wmt
 A("nav.optimizer", "Optimizer", "Optimizer");
 A("nav.security", "Security", "Keamanan");
             A("nav.lang", "Bahasa Indonesia", "English");
+            A("nav.theme.dark", "Dark Theme", "Tema Gelap");
+            A("nav.theme.light", "Light Theme", "Tema Terang");
             A("nav.exit", "Exit", "Keluar");
 
             A("dash.title", "Dashboard", "Dasbor");

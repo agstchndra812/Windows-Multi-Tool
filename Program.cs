@@ -17,6 +17,7 @@ namespace Wmt
         [STAThread]
         private static void Main(string[] args)
         {
+            Config.Load();
             if (args.Length > 0 && args[0] == "--selftest")
             {
                 try

@@ -52,6 +52,8 @@ namespace Wmt
         private void BuildShell()
         {
             SuspendLayout();
+            BackColor = Theme.Bg;
+            ForeColor = Theme.Text;
             Controls.Clear();
 
             TableLayoutPanel root = new TableLayoutPanel();
@@ -74,7 +76,7 @@ namespace Wmt
             sideLayout.BackColor = Theme.Side;
             sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 150));
             sideLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
+            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 116));
 
             BrandCard brand = new BrandCard(delegate { OpenProjectRepo(); });
             brand.Dock = DockStyle.Fill;
@@ -93,9 +95,30 @@ namespace Wmt
             footer.BackColor = Theme.Side;
             footer.Padding = new Padding(0, 2, 0, 0);
 
+            Button themeBtn = Theme.Flat(Loc.T(Theme.IsDark ? "nav.theme.light" : "nav.theme.dark"), Theme.Accent);
+            themeBtn.Dock = DockStyle.Top;
+            themeBtn.Height = 34;
+            themeBtn.Click += delegate
+            {
+                if (busy)
+                {
+                    MessageBox.Show(Loc.T("common.busy"), Loc.T("app.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                Theme.Apply(!Theme.IsDark);
+                Config.Save();
+                BuildShell();
+                ShowView(currentView);
+            };
+
+            Panel spacerTheme = new Panel();
+            spacerTheme.Dock = DockStyle.Top;
+            spacerTheme.Height = 6;
+            spacerTheme.BackColor = Theme.Side;
+
             Button lang = Theme.Flat(Loc.T("nav.lang"), Theme.Accent2);
             lang.Dock = DockStyle.Top;
-            lang.Height = 36;
+            lang.Height = 34;
             lang.Click += delegate
             {
                 if (busy)
@@ -104,6 +127,7 @@ namespace Wmt
                     return;
                 }
                 Loc.Lang = Loc.Lang == 0 ? 1 : 0;
+                Config.Save();
                 BuildShell();
                 ShowView(currentView);
             };
@@ -121,6 +145,8 @@ namespace Wmt
             footer.Controls.Add(exit);
             footer.Controls.Add(spacer);
             footer.Controls.Add(lang);
+            footer.Controls.Add(spacerTheme);
+            footer.Controls.Add(themeBtn);
 
             sideLayout.Controls.Add(brand, 0, 0);
             sideLayout.Controls.Add(navList, 0, 1);

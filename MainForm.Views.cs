@@ -11,22 +11,6 @@ namespace Wmt
             Panel body;
             TableLayoutPanel page = Page(Loc.T("dash.title"), Loc.T("dash.sub"), out body);
 
-            TableLayoutPanel layout = new TableLayoutPanel();
-            layout.Dock = DockStyle.Fill;
-            layout.ColumnCount = 1;
-            layout.RowCount = 2;
-            layout.BackColor = Theme.Bg;
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 168));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-            HeroBanner hero = new HeroBanner(
-                Loc.T("dash.chip.repair"),
-                Loc.T("dash.chip.clean"),
-                Loc.T("dash.chip.live"),
-                Loc.T("dash.chip.cancel"));
-            hero.Dock = DockStyle.Fill;
-            hero.Margin = new Padding(0, 0, 0, 14);
-
             TableLayoutPanel cards = new TableLayoutPanel();
             cards.Dock = DockStyle.Fill;
             cards.ColumnCount = 3;
@@ -40,15 +24,13 @@ namespace Wmt
             cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
 
             AddCard(cards, 0, 0, Loc.T("card.activate.title"), Loc.T("card.activate.desc"), Theme.Yellow, delegate { ShowView(ViewActivate); }, Theme.IconActivate);
-            AddCard(cards, 1, 0, Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Color.FromArgb(251, 146, 60), delegate { ShowView(ViewCtt); }, Theme.IconCtt);
+            AddCard(cards, 1, 0, Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Color.FromArgb(234, 88, 12), delegate { ShowView(ViewCtt); }, Theme.IconCtt);
             AddCard(cards, 2, 0, Loc.T("card.repair.title"), Loc.T("card.repair.desc"), Theme.Accent, delegate { ShowView(ViewRepair); }, Theme.IconRepair);
             AddCard(cards, 0, 1, Loc.T("card.cleaner.title"), Loc.T("card.cleaner.desc"), Theme.Green, delegate { ShowView(ViewCleaner); }, Theme.IconCleaner);
-            AddCard(cards, 1, 1, Loc.T("card.info.title"), Loc.T("card.info.desc"), Color.FromArgb(167, 139, 250), delegate { ShowView(ViewInfo); }, Theme.IconInfo);
+            AddCard(cards, 1, 1, Loc.T("card.info.title"), Loc.T("card.info.desc"), Theme.Accent2, delegate { ShowView(ViewInfo); }, Theme.IconInfo);
             AddCard(cards, 2, 1, Loc.T("card.tools.title"), Loc.T("card.tools.desc"), Theme.Pink, delegate { ShowView(ViewTools); }, Theme.IconTools);
 
-            layout.Controls.Add(hero, 0, 0);
-            layout.Controls.Add(cards, 0, 1);
-            body.Controls.Add(layout);
+            body.Controls.Add(cards);
 
             EventHandler reflow = null;
             reflow = delegate
