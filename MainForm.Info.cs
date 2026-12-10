@@ -50,7 +50,7 @@ namespace Wmt
             infoGrid.RowCount = 0;
             infoGrid.BackColor = Theme.Bg;
             infoGrid.AutoScroll = true;
-            infoGrid.Padding = new Padding(0, 6, 0, 0);
+            infoGrid.Padding = new Padding(0, 6, 14, 0);
             infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             infoGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 
@@ -161,20 +161,29 @@ namespace Wmt
         }
         private InfoCard StatCard(string title, string big, string sub, Color accent, int percent)
         {
-            InfoCard card = new InfoCard(title, accent, 142);
+            InfoCard card = new InfoCard(title, accent, 150);
 
-            Label value = Theme.Label(big, 13.5f, true, Theme.Text);
-            value.Dock = DockStyle.Top;
-            value.Height = 36;
+            TableLayoutPanel inner = new TableLayoutPanel();
+            inner.Dock = DockStyle.Fill;
+            inner.ColumnCount = 1;
+            inner.RowCount = percent >= 0 ? 3 : 2;
+            inner.BackColor = Theme.Panel;
+            inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+            inner.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            if (percent >= 0) inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 14));
+
+            Label value = Theme.Label(big, 13f, true, Theme.Text);
+            value.Dock = DockStyle.Fill;
+            value.TextAlign = ContentAlignment.MiddleLeft;
             value.AutoEllipsis = true;
 
             Label detail = Theme.Label(sub, 8.5f, false, Theme.Muted);
-            detail.Dock = DockStyle.Top;
-            detail.Height = 38;
+            detail.Dock = DockStyle.Fill;
+            detail.TextAlign = ContentAlignment.TopLeft;
             detail.AutoEllipsis = true;
 
-            card.Body.Controls.Add(detail);
-            card.Body.Controls.Add(value);
+            inner.Controls.Add(value, 0, 0);
+            inner.Controls.Add(detail, 0, 1);
 
             if (percent >= 0)
             {
@@ -183,9 +192,10 @@ namespace Wmt
                 bar.Height = 8;
                 bar.Value = percent;
                 bar.BarColor = percent > 85 ? Theme.Red : (percent > 65 ? Theme.Yellow : Theme.Green);
-                card.Body.Controls.Add(bar);
+                inner.Controls.Add(bar, 0, 2);
             }
 
+            card.Body.Controls.Add(inner);
             tips.SetToolTip(value, big);
             tips.SetToolTip(detail, sub);
             return card;
@@ -227,7 +237,7 @@ namespace Wmt
             table.BackColor = Theme.Panel;
 
             string head = Loc.F("info.ramLine", data.MemoryType, data.MemorySpeed > 0 ? data.MemorySpeed.ToString() : Loc.T("spec.na"), data.MemoryChannel);
-            head += "  â€¢  " + Loc.F("info.slotsUsed", data.SlotsUsed, data.SlotsTotal);
+            head += "  \u2022  " + Loc.F("info.slotsUsed", data.SlotsUsed, data.SlotsTotal);
             Label header = Theme.Label(head, 8.5f, false, Theme.Muted);
             header.Dock = DockStyle.Fill;
             header.Height = 28;
@@ -264,7 +274,7 @@ namespace Wmt
         {
             Panel slot = new Panel();
             slot.Dock = DockStyle.Fill;
-            slot.BackColor = Theme.PanelHover;
+            slot.BackColor = Theme.PanelSoft;
             slot.Margin = new Padding(0, 0, 0, 8);
             slot.Padding = new Padding(10, 7, 10, 7);
 
@@ -272,7 +282,7 @@ namespace Wmt
             inner.Dock = DockStyle.Fill;
             inner.ColumnCount = 2;
             inner.RowCount = 3;
-            inner.BackColor = Theme.PanelHover;
+            inner.BackColor = Theme.PanelSoft;
             inner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             inner.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 72));
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
@@ -280,7 +290,7 @@ namespace Wmt
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 20));
 
             string brand = r.Brand.Length > 0 ? r.Brand : Loc.T("spec.na");
-            Label name = Theme.Label(Loc.F("info.slotLabel", r.Index) + "  â€¢  " + brand, 9.5f, true, Theme.Text);
+            Label name = Theme.Label(Loc.F("info.slotLabel", r.Index) + "  \u2022  " + brand, 9.5f, true, Theme.Text);
             name.Dock = DockStyle.Fill;
             name.TextAlign = ContentAlignment.MiddleLeft;
             name.AutoEllipsis = true;
@@ -296,7 +306,7 @@ namespace Wmt
 
             string serial = r.Serial.Length > 0 ? r.Serial : Loc.T("spec.na");
             string speed = r.SpeedMhz > 0 ? r.SpeedMhz + " MHz" : Loc.T("spec.na");
-            Label serialLine = Theme.Label("SN " + serial + "   â€¢   " + speed, 8.5f, false, Theme.Muted);
+            Label serialLine = Theme.Label("SN " + serial + "   \u2022   " + speed, 8.5f, false, Theme.Muted);
             serialLine.Font = new Font("Consolas", 8.5f);
             serialLine.Dock = DockStyle.Fill;
             serialLine.TextAlign = ContentAlignment.MiddleLeft;
@@ -319,7 +329,7 @@ namespace Wmt
         private InfoCard GpuCard(SpecData data)
         {
             int count = Math.Max(1, data.Gpus.Count);
-            InfoCard card = new InfoCard(Loc.T("info.card.gpu"), Color.FromArgb(244, 114, 182), 112 + count * 46);
+            InfoCard card = new InfoCard(Loc.T("info.card.gpu"), Theme.Text, 112 + count * 46);
 
             if (data.Gpus.Count == 0)
             {
@@ -386,7 +396,7 @@ namespace Wmt
         {
             Panel row = new Panel();
             row.Dock = DockStyle.Fill;
-            row.BackColor = Theme.PanelHover;
+            row.BackColor = Theme.PanelSoft;
             row.Margin = new Padding(0, 0, 0, 8);
             row.Padding = new Padding(10, 7, 10, 7);
 
@@ -394,13 +404,13 @@ namespace Wmt
             inner.Dock = DockStyle.Fill;
             inner.ColumnCount = 1;
             inner.RowCount = 3;
-            inner.BackColor = Theme.PanelHover;
+            inner.BackColor = Theme.PanelSoft;
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 20));
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 14));
 
             string title = disk.Name;
-            if (disk.Model.Length > 0) title += "  â€¢  " + disk.Model;
+            if (disk.Model.Length > 0) title += "  \u2022  " + disk.Model;
             Label name = Theme.Label(title, 9.5f, true, Theme.Text);
             name.Dock = DockStyle.Fill;
             name.TextAlign = ContentAlignment.MiddleLeft;
@@ -431,7 +441,9 @@ namespace Wmt
         private static TableLayoutPanel NewRows()
         {
             TableLayoutPanel rows = new TableLayoutPanel();
-            rows.Dock = DockStyle.Fill;
+            rows.Dock = DockStyle.Top;
+            rows.AutoSize = true;
+            rows.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             rows.ColumnCount = 2;
             rows.RowCount = 0;
             rows.BackColor = Theme.Panel;
@@ -449,12 +461,11 @@ namespace Wmt
             Label l = Theme.Label(label, 8.5f, false, Theme.Muted);
             l.Dock = DockStyle.Top;
             l.AutoSize = true;
-            l.Margin = new Padding(0, 0, 6, 8);
+            l.Margin = new Padding(0, 0, 8, 8);
 
             Label v = Theme.Label(value, 9f, true, Theme.Text);
-            v.Dock = DockStyle.Top;
+            v.Dock = DockStyle.Fill;
             v.AutoSize = true;
-            v.MaximumSize = new Size(215, 0);
             v.Margin = new Padding(0, 0, 0, 8);
 
             rows.Controls.Add(l, 0, index);
@@ -464,12 +475,8 @@ namespace Wmt
         private void AddPair(Control left, Control right)
         {
             int row = infoGrid.RowCount;
-            int height = left.Height;
-            if (right != null && right.Height > height) height = right.Height;
-            height += 16;
-
             infoGrid.RowCount = row + 1;
-            infoGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+            infoGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             left.Dock = DockStyle.Fill;
             left.Margin = new Padding(0, 0, 12, 16);
@@ -491,7 +498,7 @@ namespace Wmt
         {
             int row = infoGrid.RowCount;
             infoGrid.RowCount = row + 1;
-            infoGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, card.Height + 16));
+            infoGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             card.Dock = DockStyle.Fill;
             card.Margin = new Padding(0, 0, 0, 16);
             infoGrid.Controls.Add(card, 0, row);
@@ -527,7 +534,7 @@ namespace Wmt
             if (infoGrid == null || infoGrid.IsDisposed) return;
             // Use available width minus a small scrollbar allowance.
             int width = infoGrid.ClientSize.Width;
-            int mode = width < 860 ? 1 : 2;
+            int mode = width < 600 ? 1 : 2;
             if (!force && mode == infoLayoutMode) return;
             infoLayoutMode = mode;
 
@@ -574,7 +581,7 @@ namespace Wmt
             InfoCard cpu = StatCard(Loc.T("spec.cpu"), data.Cpu, Loc.F("spec.threads", data.Cores, data.Threads, Num(data.Ghz)), Theme.Accent, -1);
             InfoCard ram = StatCard(Loc.T("spec.memory"), Num(data.MemoryGb) + " GB", data.MemoryType + "  |  " + data.MemorySpeed + " MHz  |  " + data.MemoryChannel, Theme.Green, -1);
             InfoCard storage = StatCard(Loc.T("spec.storage"), Num(data.StorageFreeGb) + " GB", Loc.F("info.freeOf", Num(data.StorageFreeGb), Num(data.StorageTotalGb)), Theme.Yellow, (int)Math.Round(usedPct));
-            InfoCard uptime = StatCard(Loc.T("info.card.uptime"), ShortUptime(data), Loc.T("info.sinceBoot"), Color.FromArgb(167, 139, 250), -1);
+            InfoCard uptime = StatCard(Loc.T("info.card.uptime"), ShortUptime(data), Loc.T("info.sinceBoot"), Theme.Text, -1);
 
             if (mode == 1)
             {

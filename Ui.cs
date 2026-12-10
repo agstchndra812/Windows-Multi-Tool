@@ -1067,9 +1067,10 @@ namespace Wmt
             this.accent = accent;
             Width = 354;
             Height = height;
+            MinimumSize = new Size(0, height);
             Margin = new Padding(0, 0, 12, 16);
             BackColor = Theme.Bg;
-            Padding = new Padding(18, 42, 16, 14);
+            Padding = new Padding(18, 44, 18, 16);
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
@@ -1077,6 +1078,16 @@ namespace Wmt
             Body.Dock = DockStyle.Fill;
             Body.BackColor = Theme.Panel;
             Controls.Add(Body);
+        }
+
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            int w = proposedSize.Width > 0 ? proposedSize.Width : Width;
+            if (Body.Controls.Count == 0) return new Size(w, MinimumSize.Height);
+            int innerW = Math.Max(140, w - Padding.Horizontal);
+            Size bodyPref = Body.Controls[0].GetPreferredSize(new Size(innerW, 0));
+            int h = Math.Max(MinimumSize.Height, bodyPref.Height + Padding.Vertical);
+            return new Size(w, h);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -1087,20 +1098,21 @@ namespace Wmt
 
             g.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
             Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (GraphicsPath path = Theme.Round(rect, 14))
+            using (GraphicsPath path = Theme.Round(rect, 10))
             {
                 using (SolidBrush brush = new SolidBrush(Theme.Panel)) g.FillPath(brush, path);
-                using (Pen pen = new Pen(Theme.Blend(Theme.Line, accent, 0.24))) g.DrawPath(pen, path);
+                using (Pen pen = new Pen(Theme.Line)) g.DrawPath(pen, path);
             }
 
-            Rectangle dot = new Rectangle(18, 18, 8, 8);
-            using (SolidBrush brush = new SolidBrush(accent))
-            using (GraphicsPath path = Theme.Round(dot, 4)) g.FillPath(brush, path);
-
-            using (Font font = Theme.Font(10.5f, true))
+            using (Font font = Theme.Font(10f, true))
             {
-                TextRenderer.DrawText(g, heading, font, new Rectangle(34, 11, Width - 52, 24), accent,
+                TextRenderer.DrawText(g, heading, font, new Rectangle(18, 13, Width - 36, 22), Theme.Text,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            }
+
+            using (Pen sep = new Pen(Theme.Line))
+            {
+                g.DrawLine(sep, 18, 39, Width - 19, 39);
             }
         }
     }
