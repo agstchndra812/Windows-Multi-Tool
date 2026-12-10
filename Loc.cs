@@ -195,7 +195,7 @@ A("nav.optimizer", "Optimizer", "Optimizer");
             A("info.noRam", "No memory module information available.", "Informasi modul memori tidak tersedia.");
             A("info.noGpu", "No graphics information available.", "Informasi grafis tidak tersedia.");
             A("info.noDisk", "No storage information available.", "Informasi penyimpanan tidak tersedia.");
-            A("info.ramLine", "{0}  â€¢  {1} MHz  â€¢  {2}", "{0}  â€¢  {1} MHz  â€¢  {2}");
+            A("info.ramLine", "{0}  \u2022  {1} MHz  \u2022  {2}", "{0}  \u2022  {1} MHz  \u2022  {2}");
             A("info.diskLine", "{0} GB free of {1} GB ({2}%)", "{0} GB tersedia dari {1} GB ({2}%)");
             A("info.diskUsed", "used", "terpakai");
             A("info.loaded", "System information loaded.", "Informasi sistem dimuat.");
