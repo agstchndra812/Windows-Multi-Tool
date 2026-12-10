@@ -45,7 +45,7 @@ namespace Wmt
             Font = Theme.Font(9.5f, false);
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(1060, 700);
-            MinimumSize = new Size(760, 520);
+            MinimumSize = new Size(680, 460);
             AutoScaleMode = AutoScaleMode.Dpi;
             DoubleBuffered = true;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
@@ -72,33 +72,13 @@ namespace Wmt
             Panel side = new Panel();
             side.Dock = DockStyle.Fill;
             side.BackColor = Theme.Side;
-            side.Padding = new Padding(15, 16, 15, 14);
 
-            TableLayoutPanel sideLayout = new TableLayoutPanel();
-            sideLayout.Dock = DockStyle.Fill;
-            sideLayout.ColumnCount = 1;
-            sideLayout.RowCount = 3;
-            sideLayout.BackColor = Theme.Side;
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 150));
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            sideLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 116));
-
-            BrandCard brand = new BrandCard(delegate { OpenProjectRepo(); });
-            brand.Dock = DockStyle.Fill;
-            tips.SetToolTip(brand, "https://github.com/agstchndra812/Windows-Multi-Tool");
-
-            navList = new FlowLayoutPanel();
-            navList.Dock = DockStyle.Fill;
-            navList.FlowDirection = FlowDirection.TopDown;
-            navList.WrapContents = false;
-            navList.AutoScroll = false;
-            navList.BackColor = Theme.Side;
-            navList.Padding = new Padding(0, 4, 0, 0);
-
+            // --- Footer: pinned to bottom, never scrolled away ---
             Panel footer = new Panel();
-            footer.Dock = DockStyle.Fill;
+            footer.Dock = DockStyle.Bottom;
             footer.BackColor = Theme.Side;
-            footer.Padding = new Padding(0, 2, 0, 0);
+            footer.Height = 118;
+            footer.Padding = new Padding(15, 6, 15, 14);
 
             Button themeBtn = Theme.Flat(Loc.T(Theme.IsDark ? "nav.theme.light" : "nav.theme.dark"), Theme.Accent);
             themeBtn.Dock = DockStyle.Top;
@@ -153,15 +133,37 @@ namespace Wmt
             footer.Controls.Add(spacerTheme);
             footer.Controls.Add(themeBtn);
 
-            sideLayout.Controls.Add(brand, 0, 0);
-            sideLayout.Controls.Add(navList, 0, 1);
-            sideLayout.Controls.Add(footer, 0, 2);
+            // --- Brand card: pinned to top ---
+            BrandCard brand = new BrandCard(delegate { OpenProjectRepo(); });
+            brand.Dock = DockStyle.Top;
+            brand.Height = 150;
+            brand.Padding = new Padding(15, 16, 15, 0);
+            tips.SetToolTip(brand, "https://github.com/agstchndra812/Windows-Multi-Tool");
+
+            // --- Nav list: fills remaining space, scrolls when needed ---
+            navList = new FlowLayoutPanel();
+            navList.Dock = DockStyle.Fill;
+            navList.FlowDirection = FlowDirection.TopDown;
+            navList.WrapContents = false;
+            navList.AutoScroll = true;
+            navList.BackColor = Theme.Side;
+            navList.Padding = new Padding(15, 4, 15, 4);
+            navList.SizeChanged += delegate
+            {
+                int itemW = Math.Max(180, navList.ClientSize.Width - navList.Padding.Horizontal - 2);
+                foreach (Control c in navList.Controls)
+                    if (c.Width != itemW) c.Width = itemW;
+            };
+
             Panel sideBorder = new Panel();
             sideBorder.Dock = DockStyle.Right;
             sideBorder.Width = 1;
             sideBorder.BackColor = Theme.Line;
 
-            side.Controls.Add(sideLayout);
+            // Add in reverse dock order: Bottom first, then Top, then Fill
+            side.Controls.Add(navList);
+            side.Controls.Add(brand);
+            side.Controls.Add(footer);
             side.Controls.Add(sideBorder);
 
             TableLayoutPanel content = new TableLayoutPanel();
@@ -245,7 +247,7 @@ namespace Wmt
         private void AddNav(string text, string glyph, int view)
         {
             NavItem item = new NavItem(text, glyph, currentView == view);
-            item.Width = 200;
+            item.Width = Math.Max(180, navList.ClientSize.Width - navList.Padding.Horizontal - 2);
             item.Click += delegate { ShowView(view); };
             navList.Controls.Add(item);
         }
