@@ -19,15 +19,18 @@ namespace Wmt
             TableLayoutPanel cards = new TableLayoutPanel();
             cards.Location = new Point(0, 0);
             cards.ColumnCount = 2;
-            cards.RowCount = 3;
+            cards.RowCount = 6;
             cards.BackColor = Theme.Bg;
-            cards.GrowStyle = TableLayoutPanelGrowStyle.FixedSize;
+            cards.GrowStyle = TableLayoutPanelGrowStyle.AddRows;
             cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
             cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
             cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
             cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
             cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
-            cards.Height = 124 * 3;
+            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
+            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
+            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
+            cards.Height = 124 * 6;
 
             AddCard(cards, 0, 0, Loc.T("card.activate.title"), Loc.T("card.activate.desc"), Theme.Text, delegate { ShowView(ViewActivate); }, Theme.IconActivate);
             AddCard(cards, 1, 0, Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Theme.Text, delegate { ShowView(ViewCtt); }, Theme.IconCtt);
@@ -76,7 +79,9 @@ namespace Wmt
                 cards.ResumeLayout();
             };
             scroll.SizeChanged += reflow;
-            reflow(scroll, EventArgs.Empty);
+            // Defer initial reflow until the scroll panel has a real size
+            scroll.HandleCreated += delegate { reflow(scroll, EventArgs.Empty); };
+            if (scroll.IsHandleCreated) reflow(scroll, EventArgs.Empty);
             return page;
         }
 
