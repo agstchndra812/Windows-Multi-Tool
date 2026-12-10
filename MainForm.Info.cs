@@ -264,6 +264,9 @@ namespace Wmt
                     table.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
                     table.Controls.Add(slot, 0, table.RowCount - 1);
                 }
+                // Spacer row to absorb extra height so all RAM slots stay 82px tall
+                table.RowCount++;
+                table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             }
 
             card.Body.Controls.Add(table);
@@ -386,6 +389,9 @@ namespace Wmt
                     table.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
                     table.Controls.Add(row, 0, table.RowCount - 1);
                 }
+                // Spacer row to absorb extra height so all disk rows stay 82px tall
+                table.RowCount++;
+                table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             }
 
             card.Body.Controls.Add(table);
