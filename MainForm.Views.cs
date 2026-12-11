@@ -19,79 +19,77 @@ namespace Wmt
             TableLayoutPanel cards = new TableLayoutPanel();
             cards.Location = new Point(0, 0);
             cards.ColumnCount = 2;
-            cards.RowCount = 6;
+            cards.RowCount = 0;
             cards.BackColor = Theme.Bg;
             cards.GrowStyle = TableLayoutPanelGrowStyle.AddRows;
-            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
-            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
-            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
-            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
-            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
-            cards.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
-            cards.Height = 124 * 6;
 
-            AddCard(cards, 0, 0, Loc.T("card.activate.title"), Loc.T("card.activate.desc"), Theme.Text, delegate { ShowView(ViewActivate); }, Theme.IconActivate);
-            AddCard(cards, 1, 0, Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), Theme.Text, delegate { ShowView(ViewCtt); }, Theme.IconCtt);
-            AddCard(cards, 0, 1, Loc.T("card.repair.title"), Loc.T("card.repair.desc"), Theme.Text, delegate { ShowView(ViewRepair); }, Theme.IconRepair);
-            AddCard(cards, 1, 1, Loc.T("card.cleaner.title"), Loc.T("card.cleaner.desc"), Theme.Text, delegate { ShowView(ViewCleaner); }, Theme.IconCleaner);
-            AddCard(cards, 0, 2, Loc.T("card.info.title"), Loc.T("card.info.desc"), Theme.Text, delegate { ShowView(ViewInfo); }, Theme.IconInfo);
-            AddCard(cards, 1, 2, Loc.T("card.tools.title"), Loc.T("card.tools.desc"), Theme.Text, delegate { ShowView(ViewTools); }, Theme.IconTools);
-            AddCard(cards, 0, 3, Loc.T("card.startup.title"), Loc.T("card.startup.desc"), Theme.Text, delegate { ShowView(ViewStartup); }, Theme.IconStartup);
-            AddCard(cards, 1, 3, Loc.T("card.network.title"), Loc.T("card.network.desc"), Theme.Text, delegate { ShowView(ViewNetwork); }, Theme.IconNetwork);
-            AddCard(cards, 0, 4, Loc.T("card.processes.title"), Loc.T("card.processes.desc"), Theme.Text, delegate { ShowView(ViewProcesses); }, Theme.IconProcesses);
-            AddCard(cards, 1, 4, Loc.T("card.hosts.title"), Loc.T("card.hosts.desc"), Theme.Text, delegate { ShowView(ViewHosts); }, Theme.IconHosts);
-            AddCard(cards, 0, 5, Loc.T("card.envvars.title"), Loc.T("card.envvars.desc"), Theme.Text, delegate { ShowView(ViewEnvVars); }, Theme.IconEnvVars);
-            AddCard(cards, 1, 5, Loc.T("card.telemetry.title"), Loc.T("card.telemetry.desc"), Theme.Text, delegate { ShowView(ViewTelemetry); }, Theme.IconTelemetry);
+            AddCard(cards, Loc.T("card.activate.title"), Loc.T("card.activate.desc"), delegate { ShowView(ViewActivate); }, Theme.IconActivate);
+            AddCard(cards, Loc.T("card.ctt.title"), Loc.T("card.ctt.desc"), delegate { ShowView(ViewCtt); }, Theme.IconCtt);
+            AddCard(cards, Loc.T("card.repair.title"), Loc.T("card.repair.desc"), delegate { ShowView(ViewRepair); }, Theme.IconRepair);
+            AddCard(cards, Loc.T("card.cleaner.title"), Loc.T("card.cleaner.desc"), delegate { ShowView(ViewCleaner); }, Theme.IconCleaner);
+            AddCard(cards, Loc.T("card.info.title"), Loc.T("card.info.desc"), delegate { ShowView(ViewInfo); }, Theme.IconInfo);
+            AddCard(cards, Loc.T("card.tools.title"), Loc.T("card.tools.desc"), delegate { ShowView(ViewTools); }, Theme.IconTools);
+            AddCard(cards, Loc.T("card.startup.title"), Loc.T("card.startup.desc"), delegate { ShowView(ViewStartup); }, Theme.IconStartup);
+            AddCard(cards, Loc.T("card.network.title"), Loc.T("card.network.desc"), delegate { ShowView(ViewNetwork); }, Theme.IconNetwork);
+            AddCard(cards, Loc.T("card.processes.title"), Loc.T("card.processes.desc"), delegate { ShowView(ViewProcesses); }, Theme.IconProcesses);
+            AddCard(cards, Loc.T("card.hosts.title"), Loc.T("card.hosts.desc"), delegate { ShowView(ViewHosts); }, Theme.IconHosts);
+            AddCard(cards, Loc.T("card.envvars.title"), Loc.T("card.envvars.desc"), delegate { ShowView(ViewEnvVars); }, Theme.IconEnvVars);
+            AddCard(cards, Loc.T("card.telemetry.title"), Loc.T("card.telemetry.desc"), delegate { ShowView(ViewTelemetry); }, Theme.IconTelemetry);
+
             scroll.Controls.Add(cards);
             body.Controls.Add(scroll);
             Theme.AttachScroll(body, scroll);
 
+            int lastCols = -1;
+            int lastW = -1;
             EventHandler reflow = null;
             reflow = delegate
             {
-                int w = scroll.ClientSize.Width - 12;
-                if (w < 260) w = 260;
-                int cols = w < 540 ? 1 : 2;
+                int w = scroll.ClientSize.Width - 4;
+                if (scroll.VerticalScroll.Visible) w -= SystemInformation.VerticalScrollBarWidth;
+                if (w < 300) w = 300;
+                int cols = w < 620 ? 1 : (w < 1100 ? 2 : 3);
                 int rows = (int)Math.Ceiling(cards.Controls.Count / (double)cols);
                 int rowH = 124;
+                if (cols == lastCols && w == lastW) return;
+                lastCols = cols;
+                lastW = w;
 
                 cards.SuspendLayout();
                 cards.Width = w;
                 cards.Height = rows * rowH;
-                if (cards.ColumnCount != cols)
+                cards.ColumnCount = cols;
+                cards.ColumnStyles.Clear();
+                for (int i = 0; i < cols; i++) cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cols));
+                cards.RowCount = rows;
+                cards.RowStyles.Clear();
+                for (int r = 0; r < rows; r++) cards.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
+
+                Control[] items = new Control[cards.Controls.Count];
+                cards.Controls.CopyTo(items, 0);
+                cards.Controls.Clear();
+                for (int i = 0; i < items.Length; i++)
                 {
-                    cards.ColumnCount = cols;
-                    cards.ColumnStyles.Clear();
-                    for (int i = 0; i < cols; i++) cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cols));
-                    cards.RowCount = rows;
-                    cards.RowStyles.Clear();
-                    for (int r = 0; r < rows; r++) cards.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
-                    Control[] items = new Control[cards.Controls.Count];
-                    cards.Controls.CopyTo(items, 0);
-                    cards.Controls.Clear();
-                    for (int i = 0; i < items.Length; i++)
-                    {
-                        items[i].Margin = new Padding(0, 0, (i % cols == cols - 1) ? 0 : 16, 16);
-                        cards.Controls.Add(items[i], i % cols, i / cols);
-                    }
+                    bool lastCol = (i % cols == cols - 1);
+                    bool lastRow = (i / cols == rows - 1);
+                    items[i].Margin = new Padding(0, 0, lastCol ? 0 : 12, lastRow ? 0 : 12);
+                    items[i].Dock = DockStyle.Fill;
+                    cards.Controls.Add(items[i], i % cols, i / cols);
                 }
-                cards.ResumeLayout();
+                cards.ResumeLayout(true);
             };
             scroll.SizeChanged += reflow;
-            // Defer initial reflow until the scroll panel has a real size
-            scroll.HandleCreated += delegate { reflow(scroll, EventArgs.Empty); };
-            if (scroll.IsHandleCreated) reflow(scroll, EventArgs.Empty);
+            scroll.Layout += delegate { reflow(scroll, EventArgs.Empty); };
+            scroll.HandleCreated += delegate { lastCols = -1; lastW = -1; reflow(scroll, EventArgs.Empty); };
             return page;
         }
 
-        private void AddCard(TableLayoutPanel cards, int col, int row, string title, string desc, Color accent, EventHandler onClick, string glyph)
+        private void AddCard(TableLayoutPanel cards, string title, string desc, EventHandler onClick, string glyph)
         {
-            Card card = new Card(title, desc, accent, onClick, glyph);
+            Card card = new Card(title, desc, Theme.Text, onClick, glyph);
             card.Dock = DockStyle.Fill;
-            card.Margin = new Padding(0, 0, 16, 16);
-            cards.Controls.Add(card, col, row);
+            card.Margin = new Padding(0, 0, 12, 12);
+            cards.Controls.Add(card);
         }
 
         private Control BuildActivate()
